@@ -204,7 +204,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Android back does not close the app from the home screen', (
+  testWidgets('Android back bubbles from the home screen to exit the app', (
     tester,
   ) async {
     final cubit = _createCubit();
@@ -217,11 +217,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    AppThemeController.isLight.value = true;
-    await tester.pumpAndSettle();
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    final handled = await Navigator.of(
+      tester.element(find.byType(CategoriesScreen)),
+    ).maybePop();
 
+    expect(handled, isFalse);
     expect(find.byType(CategoriesScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

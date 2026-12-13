@@ -339,82 +339,78 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return rebuildWithAppTheme((context) {
-      final route = ModalRoute.of(context);
-      return PopScope(
-        canPop: route != null && !route.isFirst,
-        child: Scaffold(
-          backgroundColor: AppColors.background,
-          body: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _HomeHeader(
-                  onTitleTap: _handleSecretTap,
-                  onThemeTap: () => unawaited(_toggleTheme()),
-                ),
-                _SearchBar(onTap: _openSearch),
-                Expanded(
-                  child: SyncRefreshListener(
-                    // rebuildWithAppTheme listens to the theme, not to the
-                    // favourites store, so the favourites tab would keep
-                    // showing yesterday's list without this notification.
-                    onSyncComplete: () async {
-                      await context.read<LegalCubit>().refreshCategories();
-                      LegalCaseFavorites.instance.notifyChanged();
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _HomeHeader(
+                onTitleTap: _handleSecretTap,
+                onThemeTap: () => unawaited(_toggleTheme()),
+              ),
+              _SearchBar(onTap: _openSearch),
+              Expanded(
+                child: SyncRefreshListener(
+                  // rebuildWithAppTheme listens to the theme, not to the
+                  // favourites store, so the favourites tab would keep
+                  // showing yesterday's list without this notification.
+                  onSyncComplete: () async {
+                    await context.read<LegalCubit>().refreshCategories();
+                    LegalCaseFavorites.instance.notifyChanged();
+                  },
+                  child: BlocBuilder<LegalCubit, LegalState>(
+                    builder: (context, state) {
+                      if (state is LegalLoading || state is LegalInitial) {
+                        return Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        );
+                      }
+                      if (state is LegalError) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              state.message,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Colors.redAccent),
+                            ),
+                          ),
+                        );
+                      }
+                      if (state is CategoriesLoaded) {
+                        if (state.categories.isEmpty) {
+                          return _EmptyCategories(
+                            isFavorites: false,
+                            onReload: () => unawaited(
+                              _reloadFromServer(
+                                context.read<LegalCubit>(),
+                                reloadOnFailure: true,
+                              ),
+                            ),
+                          );
+                        }
+                        return AnimatedBuilder(
+                          animation: LegalCaseFavorites.instance,
+                          builder: (context, _) =>
+                              _buildContent(state.categories),
+                        );
+                      }
+                      return const SizedBox.shrink();
                     },
-                    child: BlocBuilder<LegalCubit, LegalState>(
-                      builder: (context, state) {
-                        if (state is LegalLoading || state is LegalInitial) {
-                          return Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.primary,
-                            ),
-                          );
-                        }
-                        if (state is LegalError) {
-                          return Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Text(
-                                state.message,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(color: Colors.redAccent),
-                              ),
-                            ),
-                          );
-                        }
-                        if (state is CategoriesLoaded) {
-                          if (state.categories.isEmpty) {
-                            return _EmptyCategories(
-                              isFavorites: false,
-                              onReload: () => unawaited(
-                                _reloadFromServer(
-                                  context.read<LegalCubit>(),
-                                  reloadOnFailure: true,
-                                ),
-                              ),
-                            );
-                          }
-                          return AnimatedBuilder(
-                            animation: LegalCaseFavorites.instance,
-                            builder: (context, _) =>
-                                _buildContent(state.categories),
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      },
-                    ),
                   ),
                 ),
-                _LegalNoticeFooter(
-                  onTap: () => unawaited(openLegalNotice(context)),
-                ),
-                _BottomNavigationBar(
-                  selectedIndex: _selectedTab,
-                  onSelected: (index) => setState(() => _selectedTab = index),
-                ),
-              ],
-            ),
+              ),
+              _LegalNoticeFooter(
+                onTap: () => unawaited(openLegalNotice(context)),
+              ),
+              _BottomNavigationBar(
+                selectedIndex: _selectedTab,
+                onSelected: (index) => setState(() => _selectedTab = index),
+              ),
+            ],
           ),
         ),
       );
