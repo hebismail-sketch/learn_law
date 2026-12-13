@@ -93,28 +93,28 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
         step.stepNumber,
         isLight: AppThemeController.isLight.value,
       );
-      return Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
+      return Scaffold(
+        backgroundColor: LegalTheme.background,
+        appBar: AppBar(
           backgroundColor: LegalTheme.background,
-          appBar: AppBar(
-            backgroundColor: LegalTheme.background,
-            surfaceTintColor: Colors.transparent,
-            foregroundColor: LegalTheme.textPrimary,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            centerTitle: true,
-            title: Text(
-              'تفاصيل المرحلة',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 17,
-                color: LegalTheme.textPrimary,
-              ),
+          surfaceTintColor: Colors.transparent,
+          foregroundColor: LegalTheme.textPrimary,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          title: Text(
+            'تفاصيل المرحلة',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 17,
+              color: LegalTheme.textPrimary,
             ),
-            actions: const [ThemeToggleButton()],
           ),
-          body: SingleChildScrollView(
+          actions: const [ThemeToggleButton()],
+        ),
+        body: Directionality(
+          textDirection: TextDirection.rtl,
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 36),
             child: Center(
               child: ConstrainedBox(
@@ -139,7 +139,10 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
               ),
             ),
           ),
-          bottomNavigationBar: SafeArea(
+        ),
+        bottomNavigationBar: Directionality(
+          textDirection: TextDirection.rtl,
+          child: SafeArea(
             top: false,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -185,12 +188,11 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
         child: Row(
           children: [
             Expanded(
-              child: TextButton.icon(
+              child: TextButton(
                 onPressed: hasPrevious
                     ? () => _showStep(_currentStepIndex - 1)
                     : null,
-                icon: const Icon(Icons.arrow_forward_rounded),
-                label: const Text('السابقة'),
+                child: const Text('السابقة'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 44),
                   shape: RoundedRectangleBorder(
@@ -216,12 +218,11 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
               ),
             ),
             Expanded(
-              child: TextButton.icon(
+              child: TextButton(
                 onPressed: hasNext
                     ? () => _showStep(_currentStepIndex + 1)
                     : null,
-                icon: const Icon(Icons.arrow_back_rounded),
-                label: const Text('التالية'),
+                child: const Text('التالية'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 44),
                   shape: RoundedRectangleBorder(

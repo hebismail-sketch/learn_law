@@ -34,6 +34,12 @@ void main() {
     expect(find.text('1 من 3'), findsOneWidget);
     expect(find.text('First step'), findsOneWidget);
     expect(
+      Directionality.of(tester.element(find.byType(AppBar))),
+      TextDirection.ltr,
+    );
+    expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+    expect(
       tester.getSize(find.byKey(const ValueKey('step-detail-header'))).height,
       lessThanOrEqualTo(120),
     );
