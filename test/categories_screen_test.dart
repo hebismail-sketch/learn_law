@@ -95,6 +95,7 @@ void main() {
       findsNothing,
     );
     expect(find.text('دليل المحاماة'), findsOneWidget);
+    expect(find.byIcon(Icons.tune_rounded), findsNothing);
     expect(find.text('ابدأ رحلتك في عالم'), findsOneWidget);
     expect(find.text('المحاماة'), findsOneWidget);
     expect(find.text('دعوى الأحوال الشخصية'), findsOneWidget);
@@ -104,6 +105,29 @@ void main() {
     );
     expect(bannerRect.height, 186);
     expect(bannerRect.width, 366);
+    final categoryRect = tester.getRect(
+      find.byKey(const ValueKey('home-category-family')),
+    );
+    expect(categoryRect.width, 366);
+    expect(categoryRect.height, 104);
+    expect(categoryRect.width, greaterThan(categoryRect.height));
+    final categoryDecoration =
+        tester
+                .widget<Container>(
+                  find.byKey(const ValueKey('home-category-card-family')),
+                )
+                .decoration!
+            as BoxDecoration;
+    expect(categoryDecoration.borderRadius, BorderRadius.zero);
+    final nextCategoryRect = tester.getRect(
+      find.byKey(const ValueKey('home-category-civil')),
+    );
+    expect(nextCategoryRect.top, greaterThanOrEqualTo(categoryRect.bottom));
+    final bottomBar = find.byKey(const ValueKey('home-bottom-navigation-bar'));
+    expect(tester.getRect(bottomBar).width, 390);
+    final bottomBarDecoration =
+        tester.widget<Container>(bottomBar).decoration! as BoxDecoration;
+    expect(bottomBarDecoration.borderRadius, isNull);
     expect(tester.takeException(), isNull);
 
     final firstCategory = find.byKey(const ValueKey('home-category-family'));

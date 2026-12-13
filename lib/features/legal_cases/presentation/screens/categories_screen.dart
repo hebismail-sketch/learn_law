@@ -831,23 +831,6 @@ class _SearchBar extends StatelessWidget {
                     child: Row(
                       textDirection: TextDirection.ltr,
                       children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isLight
-                                ? AppColors.raisedSurface
-                                : const Color(0xFF20365A),
-                          ),
-                          child: Icon(
-                            Icons.tune_rounded,
-                            color: isLight
-                                ? AppColors.textSecondary
-                                : const Color(0xFFB8C8E0),
-                            size: 21,
-                          ),
-                        ),
                         const Spacer(),
                         Flexible(
                           child: Text(
@@ -1040,10 +1023,11 @@ class _CategoryCard extends StatelessWidget {
         : 'استكشف القضايا والإجراءات القانونية';
 
     return Container(
+      key: ValueKey('home-category-card-${category.id}'),
       height: 104,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: accent.withValues(alpha: 0.4)),
         gradient: LinearGradient(
           begin: Alignment.centerLeft,
@@ -1063,28 +1047,13 @@ class _CategoryCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: accent.withValues(alpha: 0.09),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Stack(
         children: [
-          Positioned(
-            left: 20,
-            bottom: -34,
-            child: Transform.rotate(
-              angle: -0.55,
-              child: Container(
-                width: 100,
-                height: 70,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(28),
-                ),
-              ),
-            ),
-          ),
           Material(
             color: Colors.transparent,
             child: InkWell(
@@ -1099,7 +1068,6 @@ class _CategoryCard extends StatelessWidget {
                       width: 46,
                       height: 46,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
                         color: isLight
                             ? const Color(0xFFE6EDF7)
                             : const Color(0x332A3B5D),
@@ -1121,10 +1089,7 @@ class _CategoryCard extends StatelessWidget {
                         horizontal: 9,
                         vertical: 6,
                       ),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.86),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
+                      color: accent.withValues(alpha: 0.86),
                       child: Text(
                         number,
                         textAlign: TextAlign.center,
@@ -1175,7 +1140,6 @@ class _CategoryCard extends StatelessWidget {
                       height: 72,
                       decoration: BoxDecoration(
                         color: accent.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(21),
                         border: Border.all(
                           color: accent.withValues(alpha: 0.38),
                         ),
@@ -1306,10 +1270,11 @@ class _BottomNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLight = AppThemeController.isLight.value;
     return Container(
+      key: const ValueKey('home-bottom-navigation-bar'),
+      width: double.infinity,
       decoration: BoxDecoration(
         color: isLight ? AppColors.lightSurface : const Color(0xFF08142B),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(34)),
-        border: Border.all(color: AppColors.border),
+        border: Border(top: BorderSide(color: AppColors.border)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x44000000),
