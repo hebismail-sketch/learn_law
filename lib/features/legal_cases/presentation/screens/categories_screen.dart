@@ -997,13 +997,6 @@ class _CategoryCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
-  static const _colors = [
-    Color(0xFF3477D5),
-    Color(0xFF16A997),
-    Color(0xFF8554D7),
-    Color(0xFFC447A4),
-    Color(0xFFD29A3D),
-  ];
   static const _icons = [
     Icons.groups_rounded,
     Icons.edit_document,
@@ -1015,10 +1008,7 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = AppThemeController.isLight.value;
-    final accent = isLight
-        ? AppColors.lightAccentColors[index %
-              AppColors.lightAccentColors.length]
-        : _colors[index % _colors.length];
+    final accent = AppColors.folderAccent(index);
     final icon = _icons[index % _icons.length];
     final number = (index + 1).toString().padLeft(2, '0');
     final description = category.description?.trim().isNotEmpty == true

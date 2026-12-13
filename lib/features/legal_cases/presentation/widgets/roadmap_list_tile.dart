@@ -22,22 +22,10 @@ class RoadmapListTile extends StatelessWidget {
     this.actions = const [],
   });
 
-  static const _accentColors = [
-    Color(0xFF13C9B5),
-    Color(0xFF08AEEF),
-    Color(0xFF9853F0),
-    Color(0xFFE53E9F),
-    Color(0xFFFFAA32),
-    Color(0xFF00BBD4),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final isLight = AppThemeController.isLight.value;
-    final accent = isLight
-        ? AppColors.lightAccentColors[index %
-              AppColors.lightAccentColors.length]
-        : _accentColors[index % _accentColors.length];
+    final accent = AppColors.folderAccent(index);
     final itemNumber = (index + 1).toString().padLeft(2, '0');
     final glow = Color.lerp(
       accent,

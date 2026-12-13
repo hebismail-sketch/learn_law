@@ -25,7 +25,7 @@ class LegalTheme {
     if (title.contains('استئناف') || title.contains('طعن')) {
       return AppColors.warning;
     }
-    return AppColors.primary;
+    return AppColors.folderAccent(0);
   }
 
   /// A dark-tinted surface that still reads as "tinted" under a strong accent.

@@ -529,11 +529,15 @@ class _StepConnection extends StatelessWidget {
         .toList();
 
     if (branches.isEmpty) {
+      final accent = StepPalette.of(
+        step.stepNumber,
+        isLight: AppThemeController.isLight.value,
+      );
       return SizedBox(
         height: 58,
         width: 20,
         child: CustomPaint(
-          painter: _DashedVerticalPainter(color: AppColors.primary),
+          painter: _DashedVerticalPainter(color: accent.color),
         ),
       );
     }
@@ -591,7 +595,7 @@ class _BranchSection extends StatelessWidget {
                 branchCount: branches.length,
                 laneWidth: laneWidth,
                 gap: gap,
-                color: isNested ? AppColors.secondary : AppColors.primary,
+                color: AppColors.folderAccent(isNested ? 1 : 0),
               ),
               const SizedBox(height: 4),
               Row(
@@ -616,14 +620,16 @@ class _BranchSection extends StatelessWidget {
                 branchCount: branches.length,
                 laneWidth: laneWidth,
                 gap: gap,
-                color: isNested ? AppColors.secondary : AppColors.primary,
+                color: AppColors.folderAccent(isNested ? 1 : 0),
               ),
               const SizedBox(height: 12),
               SizedBox(
                 height: 48,
                 width: 20,
                 child: CustomPaint(
-                  painter: _DashedArrowPainter(color: AppColors.primary),
+                  painter: _DashedArrowPainter(
+                    color: AppColors.folderAccent(0),
+                  ),
                 ),
               ),
             ],
@@ -673,9 +679,7 @@ class _BranchLane extends StatelessWidget {
 
     final Color accentColor = branchNumber == 1
         ? AppColors.success
-        : (AppThemeController.isLight.value
-              ? AppColors.danger
-              : const Color(0xFF818CF8));
+        : AppColors.danger;
 
     return Column(
       children: [

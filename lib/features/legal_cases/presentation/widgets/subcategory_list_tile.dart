@@ -16,22 +16,10 @@ class SubcategoryListTile extends StatelessWidget {
   final VoidCallback onTap;
   final double maxWidth;
 
-  static const _accentColors = [
-    Color(0xFF00C8B2),
-    Color(0xFF2676FF),
-    Color(0xFF8B4DFA),
-    Color(0xFFE13BAA),
-    Color(0xFFFF9800),
-    Color(0xFF00B9CB),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final isLight = AppThemeController.isLight.value;
-    final accent = isLight
-        ? AppColors.lightAccentColors[index %
-              AppColors.lightAccentColors.length]
-        : _accentColors[index % _accentColors.length];
+    final accent = AppColors.folderAccent(index);
     final itemNumber = (index + 1).toString().padLeft(2, '0');
     final accentText = isLight
         ? Color.lerp(accent, const Color(0xFF14263D), 0.52)!

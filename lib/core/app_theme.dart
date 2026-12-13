@@ -56,6 +56,21 @@ class AppColors {
     Color(0xFF315C78),
     Color(0xFF53716A),
   ];
+  static const List<Color> darkFolderAccents = [
+    Color(0xFF5C80A7),
+    Color(0xFF43847C),
+    Color(0xFFA17741),
+    Color(0xFF6F879A),
+    Color(0xFF4F809F),
+    Color(0xFF6F8A80),
+  ];
+
+  static Color folderAccent(int index) {
+    final palette = AppThemeController.isLight.value
+        ? lightAccentColors
+        : darkFolderAccents;
+    return palette[index % palette.length];
+  }
 
   static Color get background =>
       AppThemeController.isLight.value ? lightBackground : darkBackground;
