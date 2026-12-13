@@ -192,13 +192,13 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
                 onPressed: hasPrevious
                     ? () => _showStep(_currentStepIndex - 1)
                     : null,
-                child: const Text('السابقة'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 44),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
+                child: const Text('السابقة'),
               ),
             ),
             Container(
@@ -222,13 +222,13 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
                 onPressed: hasNext
                     ? () => _showStep(_currentStepIndex + 1)
                     : null,
-                child: const Text('التالية'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 44),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
+                child: const Text('التالية'),
               ),
             ),
           ],
@@ -252,105 +252,170 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
     final step = widget.steps[_currentStepIndex];
     final progress = (_currentStepIndex + 1) / widget.steps.length;
     final isLight = AppThemeController.isLight.value;
+    final deepAccent = Color.lerp(
+      accent.color,
+      const Color(0xFF101827),
+      isLight ? 0.24 : 0.34,
+    )!;
 
     return Container(
       key: const ValueKey('step-detail-header'),
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: BoxDecoration(
-        color: LegalTheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: accent.color.withValues(alpha: isLight ? 0.22 : 0.3),
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [accent.color, deepAccent],
         ),
+        borderRadius: BorderRadius.circular(19),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isLight ? 0.035 : 0.13),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
+            color: deepAccent.withValues(alpha: isLight ? 0.18 : 0.28),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: accent.color.withValues(alpha: isLight ? 0.10 : 0.16),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(accent.icon, color: accent.color, size: 20),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(19),
+        child: Stack(
+          children: [
+            Positioned(
+              left: -28,
+              bottom: -44,
+              child: Icon(
+                accent.icon,
+                size: 118,
+                color: Colors.white.withValues(alpha: 0.06),
               ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'المرحلة ${step.stepNumber}',
-                      style: TextStyle(
-                        color: isLight ? accent.glow : accent.color,
-                        fontSize: 10,
-                        height: 1.2,
-                        fontWeight: FontWeight.w800,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        child: Icon(accent.icon, color: Colors.white, size: 18),
                       ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'المرحلة ${step.stepNumber}',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.86),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.2),
+                          ),
+                        ),
+                        child: Text(
+                          '${_currentStepIndex + 1} / ${widget.steps.length}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'القضية',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.72),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      step.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.visible,
-                      style: TextStyle(
-                        color: LegalTheme.textPrimary,
-                        fontSize: 14.5,
-                        height: 1.3,
-                        fontWeight: FontWeight.w800,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    widget.caseName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    step.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      height: 1.25,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  if (widget.steps.length > 1) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Text(
+                          'التقدم في المراحل',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '${(progress * 100).round()}%',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 3,
+                        backgroundColor: Colors.white.withValues(alpha: 0.2),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          Colors.white,
+                        ),
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 9),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.raisedSurface,
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: LegalTheme.hairline),
-                ),
-                child: Text(
-                  '${_currentStepIndex + 1} / ${widget.steps.length}',
-                  maxLines: 1,
-                  softWrap: false,
-                  style: TextStyle(
-                    color: accent.color,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (widget.steps.length > 1) ...[
-            const SizedBox(height: 7),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 3,
-                backgroundColor: accent.color.withValues(alpha: 0.10),
-                valueColor: AlwaysStoppedAnimation<Color>(accent.color),
+                ],
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -362,132 +427,71 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
     required StepAccent accent,
     void Function(int index)? onBranchSelected,
   }) {
-    final hasBranches = step.branches.isNotEmpty;
-    final branch = hasBranches ? step.branches[selectedIndex] : null;
-    final label = items.isEmpty
-        ? 'لا توجد خطوات'
-        : items.length == 1
-        ? 'خطوة واحدة'
-        : items.length == 2
-        ? 'خطوتان'
-        : items.length <= 10
-        ? '${items.length} خطوات'
-        : '+10 خطوات';
+    final branch = step.branches.isEmpty ? null : step.branches[selectedIndex];
+    final countLabel = items.length == 1
+        ? 'إجراء واحد'
+        : '${items.length} إجراءات';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: LegalTheme.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: LegalTheme.hairline),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'الإجراءات القانونية',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: LegalTheme.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: accent.color.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: accent.color.withValues(alpha: 0.25),
-                  ),
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: accent.color,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                key: const ValueKey('steps-heading-icon'),
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: accent.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(
-                    color: accent.color.withValues(alpha: 0.28),
-                  ),
-                ),
-                child: Icon(Icons.forum_rounded, color: accent.color, size: 20),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
         if (onBranchSelected != null) ...[
+          _sectionHeading(
+            title: 'المسارات القانونية',
+            count: '${step.branches.length} مسارات',
+            icon: Icons.alt_route_rounded,
+            accent: accent.color,
+          ),
+          const SizedBox(height: 12),
           _BranchSelector(
             branches: step.branches,
             selectedIndex: selectedIndex,
             onSelect: onBranchSelected,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          if (branch != null) ...[
+            _branchSummary(branch),
+            const SizedBox(height: 16),
+          ],
         ] else if (branch != null && branch.title.isNotEmpty) ...[
-          Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                color: LegalTheme.branchColor(branch.title),
-                borderRadius: BorderRadius.circular(30),
-                boxShadow: [
-                  BoxShadow(
-                    color: LegalTheme.branchColor(
-                      branch.title,
-                    ).withValues(alpha: 0.24),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Text(
-                branch.title,
-                style: TextStyle(
-                  color: AppThemeController.isLight.value
-                      ? LegalTheme.textPrimary
-                      : Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13.5,
-                ),
-              ),
-            ),
-          ),
+          _branchSummary(branch),
           const SizedBox(height: 16),
         ],
+        _sectionHeading(
+          title: 'خطوات التنفيذ',
+          count: countLabel,
+          icon: Icons.fact_check_outlined,
+          accent: accent.color,
+          iconKey: const ValueKey('steps-heading-icon'),
+        ),
+        const SizedBox(height: 14),
         if (items.isEmpty)
-          Text(
-            'لا توجد خطوات مسجلة لهذه المرحلة.',
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              fontSize: 14.5,
-              height: 1.8,
-              color: LegalTheme.textMuted,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+            decoration: BoxDecoration(
+              color: LegalTheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: LegalTheme.hairline),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.playlist_add_check_circle_outlined,
+                  color: accent.color.withValues(alpha: 0.7),
+                  size: 34,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'لا توجد إجراءات مسجلة لهذه المرحلة بعد',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: LegalTheme.textSecondary,
+                    fontSize: 14,
+                    height: 1.6,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           )
         else
@@ -501,9 +505,148 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
       ],
     );
   }
+
+  Widget _sectionHeading({
+    required String title,
+    required String count,
+    required IconData icon,
+    required Color accent,
+    Key? iconKey,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+      decoration: BoxDecoration(
+        color: LegalTheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: LegalTheme.hairline),
+      ),
+      child: Row(
+        children: [
+          Container(
+            key: iconKey,
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.11),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: accent.withValues(alpha: 0.22)),
+            ),
+            child: Icon(icon, color: accent, size: 21),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: LegalTheme.textPrimary,
+              ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.09),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: accent.withValues(alpha: 0.2)),
+            ),
+            child: Text(
+              count,
+              style: TextStyle(
+                color: accent,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _branchSummary(StepBranch branch) {
+    final accent = LegalTheme.branchColor(branch.title);
+    final description = branch.description.trim();
+
+    return Container(
+      key: const ValueKey('selected-branch-summary'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(
+          accent.withValues(
+            alpha: AppThemeController.isLight.value ? 0.06 : 0.1,
+          ),
+          LegalTheme.surface,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              Icons.account_balance_outlined,
+              color: accent,
+              size: 21,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'المسار المختار',
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  branch.title,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: LegalTheme.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 7),
+                  Text(
+                    description,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      color: LegalTheme.textSecondary,
+                      fontSize: 13,
+                      height: 1.65,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-/// A numbered chat-style bubble that alternates sides down the procedure.
+/// A clear, single-column card for each legal procedure.
 class _StepTile extends StatelessWidget {
   final int index;
   final String text;
@@ -517,124 +660,75 @@ class _StepTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onRight = index.isOdd;
     final number = index.toString().padLeft(2, '0');
     final isLight = AppThemeController.isLight.value;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Align(
-          alignment: onRight ? Alignment.centerRight : Alignment.centerLeft,
-          child: FractionallySizedBox(
-            widthFactor: 0.92,
-            child: Container(
-              key: ValueKey('step-tile-$index'),
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: EdgeInsets.fromLTRB(
-                onRight ? 14 : 31,
-                14,
-                onRight ? 31 : 14,
-                15,
-              ),
-              decoration: BoxDecoration(
-                color: LegalTheme.surface,
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(22),
-                  topRight: const Radius.circular(22),
-                  bottomLeft: Radius.circular(onRight ? 22 : 8),
-                  bottomRight: Radius.circular(onRight ? 8 : 22),
-                ),
-                border: Border.all(color: LegalTheme.hairline),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                      alpha: isLight ? 0.045 : 0.14,
-                    ),
-                    blurRadius: 12,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: Text(
-                          'الإجراء $number',
-                          textAlign: TextAlign.right,
-                          style: TextStyle(
-                            color: isLight
-                                ? accent
-                                : accent.withValues(alpha: 0.9),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    text,
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      fontSize: 16,
-                      height: 1.7,
-                      fontWeight: FontWeight.w600,
-                      color: LegalTheme.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    return Container(
+      key: ValueKey('step-tile-$index'),
+      margin: const EdgeInsets.only(bottom: 11),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: LegalTheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isLight ? 0.04 : 0.12),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
-        ),
-        Positioned(
-          top: 10,
-          right: onRight ? -13 : null,
-          left: onRight ? null : -13,
-          child: Container(
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
             key: ValueKey('step-number-$index'),
-            width: 38,
-            height: 38,
+            width: 42,
+            height: 42,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent,
-              border: Border.all(color: LegalTheme.surface, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withValues(alpha: isLight ? 0.2 : 0.32),
-                  blurRadius: 9,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              color: accent.withValues(alpha: isLight ? 0.11 : 0.18),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
               number,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
+              style: TextStyle(
+                color: accent,
+                fontSize: 13,
                 fontWeight: FontWeight.w900,
-                letterSpacing: 0.3,
               ),
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'إجراء $number',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  text,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    height: 1.75,
+                    fontWeight: FontWeight.w600,
+                    color: LegalTheme.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
