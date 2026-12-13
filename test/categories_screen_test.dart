@@ -19,6 +19,7 @@ import 'package:learn_law/features/legal_cases/domain/usecases/get_legal_cases_u
 import 'package:learn_law/features/legal_cases/domain/usecases/get_subcategories_usecase.dart';
 import 'package:learn_law/features/legal_cases/presentation/bloc/legal_cubit.dart';
 import 'package:learn_law/features/legal_cases/presentation/screens/categories_screen.dart';
+import 'package:learn_law/features/legal_cases/presentation/screens/subcategories_screen.dart';
 import 'package:learn_law/features/legal_cases/presentation/screens/admin_login_screen.dart';
 import 'package:learn_law/features/legal_cases/presentation/state/legal_case_favorites.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -100,6 +101,7 @@ void main() {
     expect(find.text('المحاماة'), findsOneWidget);
     expect(find.text('دعوى الأحوال الشخصية'), findsOneWidget);
     expect(find.text('01'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
     final bannerRect = tester.getRect(
       find.byKey(const ValueKey('welcome-banner')),
     );
@@ -171,6 +173,34 @@ void main() {
     );
     expect(AppColors.background, AppColors.lightBackground);
     expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens a folder immediately without an ad prompt', (
+    tester,
+  ) async {
+    sl.registerFactory<LegalCubit>(_createCubit);
+    addTearDown(() async => sl.unregister<LegalCubit>());
+    final cubit = _createCubit();
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: cubit,
+        child: const MaterialApp(home: CategoriesScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
+
+    final paidCategory = find.byKey(const ValueKey('home-category-card-civil'));
+    await tester.ensureVisible(paidCategory);
+    await tester.tap(paidCategory);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SubcategoriesScreen), findsOneWidget);
+    expect(find.text('مشاهدة إعلان مكافأة'), findsNothing);
+    expect(find.byIcon(Icons.play_circle_outline_rounded), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

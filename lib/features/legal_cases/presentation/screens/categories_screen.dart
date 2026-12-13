@@ -5,13 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, User;
 
-import '../../../../core/ads/category_access.dart';
 import '../../../../core/ads/ad_mob_service.dart';
 import '../../../../core/app_backend.dart';
 import '../../../../core/app_info.dart';
 import '../../../../core/app_theme.dart';
 import '../../../../core/injection_container.dart';
-import '../../../../core/sync/local_data_source.dart';
 import '../../../../core/sync/sync_manager.dart';
 import '../../../../core/sync/sync_refresh_listener.dart';
 import '../bloc/legal_cubit.dart';
@@ -55,8 +53,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   int _secretTapCount = 0;
   int _selectedTab = 0;
   Timer? _secretTapTimer;
-  final Set<String> _unlockedCategoryIds = {};
-  String? _categoryStatusSnapshot;
 
   @override
   void initState() {
@@ -306,30 +302,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     }
   }
 
-  Future<void> _openCategory(CategoryEntity category) async {
-    final canOpen = await CategoryAccess.requestAccess(
-      context,
-      categoryId: category.id,
-      categoryName: category.name,
-    );
-    if (!canOpen) {
-      if (mounted && _unlockedCategoryIds.remove(category.id)) {
-        setState(() {});
-      }
-      return;
-    }
-    if (!mounted) return;
-    if (!CategoryAccess.isAlwaysFree(category.name)) {
-      setState(() => _unlockedCategoryIds.add(category.id));
-    }
-    unawaited(
-      AdMobService.pushWithInterstitial(
-        context,
-        MaterialPageRoute(
-          builder: (_) => BlocProvider(
-            create: (_) => sl<LegalCubit>()..fetchSubcategories(category.id),
-            child: SubcategoriesScreen(category: category),
-          ),
+  void _openCategory(CategoryEntity category) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (_) => sl<LegalCubit>()..fetchSubcategories(category.id),
+          child: SubcategoriesScreen(category: category),
         ),
       ),
     );
@@ -344,79 +322,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     );
   }
 
-  Future<void> _openFavoriteCase(LegalCaseEntity legalCase) async {
-    String? categoryName;
-    String? categoryId;
-    try {
-      final localDataSource = sl<LocalDataSource>();
-      final subcategory = await localDataSource.findSubcategory(
-        legalCase.subcategoryId,
-      );
-      if (subcategory != null) {
-        for (final category in await localDataSource.getCategories()) {
-          if (category.id == subcategory.categoryId) {
-            categoryName = category.name;
-            categoryId = category.id;
-            break;
-          }
-        }
-      }
-    } catch (error, stackTrace) {
-      debugPrint(
-        'Could not resolve favorite case category: $error\n$stackTrace',
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'تعذر التحقق من تصنيف الدعوى المحفوظة.',
-              textAlign: TextAlign.right,
-            ),
-          ),
-        );
-      }
-      return;
-    }
-
-    final resolvedCategoryName = categoryName;
-    final resolvedCategoryId = categoryId;
-    if (resolvedCategoryName == null || resolvedCategoryId == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'تعذر العثور على تصنيف الدعوى المحفوظة.',
-              textAlign: TextAlign.right,
-            ),
-          ),
-        );
-      }
-      return;
-    }
-
-    if (!mounted) return;
-
-    final canOpen = await CategoryAccess.requestAccess(
-      context,
-      categoryId: resolvedCategoryId,
-      categoryName: resolvedCategoryName,
-    );
-    if (!canOpen || !mounted) return;
-
-    if (!CategoryAccess.isAlwaysFree(resolvedCategoryName)) {
-      setState(() => _unlockedCategoryIds.add(resolvedCategoryId));
-    }
+  void _openFavoriteCase(LegalCaseEntity legalCase) {
     unawaited(
       AdMobService.pushWithInterstitial(
         context,
         MaterialPageRoute(
           builder: (_) => BlocProvider(
             create: (_) => sl<LegalCubit>(),
-            child: CaseRoadmapScreen(
-              legalCase: legalCase,
-              categoryId: resolvedCategoryId,
-              categoryName: resolvedCategoryName,
-            ),
+            child: CaseRoadmapScreen(legalCase: legalCase),
           ),
         ),
       ),
@@ -508,31 +421,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     });
   }
 
-  void _loadCategoryAccessStatuses(List<CategoryEntity> categories) {
-    final snapshot = categories
-        .map((category) => '${category.id}\u0001${category.name}')
-        .join('\u0002');
-    if (snapshot == _categoryStatusSnapshot) return;
-    _categoryStatusSnapshot = snapshot;
-    unawaited(() async {
-      final unlockedIds = <String>{};
-      for (final category in categories) {
-        if (CategoryAccess.isAlwaysFree(category.name)) continue;
-        if (await CategoryAccess.isUnlocked(category.id)) {
-          unlockedIds.add(category.id);
-        }
-      }
-      if (!mounted) return;
-      setState(() {
-        _unlockedCategoryIds
-          ..clear()
-          ..addAll(unlockedIds);
-      });
-    }());
-  }
-
   Widget _buildContent(List<CategoryEntity> categories) {
-    _loadCategoryAccessStatuses(categories);
     final isFavoritesTab = _selectedTab == 1;
     final favoriteCategoryIds = LegalCaseFavorites.instance.categoryIds;
     final visibleCategories = isFavoritesTab
@@ -594,13 +483,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           index: categories.indexOf(visibleCategories[index]),
                           isFavorite: LegalCaseFavorites.instance
                               .containsCategory(visibleCategories[index].id),
-                          isLocked:
-                              !CategoryAccess.isAlwaysFree(
-                                visibleCategories[index].name,
-                              ) &&
-                              !_unlockedCategoryIds.contains(
-                                visibleCategories[index].id,
-                              ),
                           onTap: () => _openCategory(visibleCategories[index]),
                           onLongPress: () =>
                               _toggleFavorite(visibleCategories[index]),
@@ -985,7 +867,6 @@ class _CategoryCard extends StatelessWidget {
     required this.category,
     required this.index,
     required this.isFavorite,
-    required this.isLocked,
     required this.onTap,
     required this.onLongPress,
   });
@@ -993,7 +874,6 @@ class _CategoryCard extends StatelessWidget {
   final CategoryEntity category;
   final int index;
   final bool isFavorite;
-  final bool isLocked;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -1074,9 +954,7 @@ class _CategoryCard extends StatelessWidget {
                             : const Color(0x332A3B5D),
                       ),
                       child: Icon(
-                        isLocked
-                            ? Icons.lock_outline_rounded
-                            : Icons.chevron_right_rounded,
+                        Icons.chevron_right_rounded,
                         color: isLight
                             ? AppColors.textSecondary
                             : const Color(0xFFD7E4F8),

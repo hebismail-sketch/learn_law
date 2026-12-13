@@ -251,8 +251,6 @@ class _LegalCasesScreenState extends State<LegalCasesScreen> {
                                       create: (_) => sl<LegalCubit>(),
                                       child: CaseRoadmapScreen(
                                         legalCase: legalCase,
-                                        categoryId: subcategory.categoryId,
-                                        categoryName: categoryName,
                                       ),
                                     ),
                                   ),
