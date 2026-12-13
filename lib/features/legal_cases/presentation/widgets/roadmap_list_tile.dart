@@ -41,7 +41,7 @@ class RoadmapListTile extends StatelessWidget {
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
             border: Border.all(
               color: accent.withValues(alpha: isLight ? 0.72 : 0.88),
               width: 1.4,
@@ -73,7 +73,7 @@ class RoadmapListTile extends StatelessWidget {
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap,

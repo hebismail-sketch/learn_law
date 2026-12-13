@@ -33,7 +33,7 @@ class SubcategoryListTile extends StatelessWidget {
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
             border: Border.all(
               color: accent.withValues(alpha: isLight ? 0.55 : 0.32),
             ),
@@ -61,7 +61,7 @@ class SubcategoryListTile extends StatelessWidget {
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap,
@@ -76,9 +76,7 @@ class SubcategoryListTile extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: accent,
-                        borderRadius: const BorderRadius.horizontal(
-                          right: Radius.circular(7),
-                        ),
+                        borderRadius: BorderRadius.zero,
                       ),
                     ),
                   ),

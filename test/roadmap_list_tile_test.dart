@@ -25,10 +25,18 @@ void main() {
 
     final decoration =
         tester.widget<Container>(tile).decoration! as BoxDecoration;
-    expect(decoration.borderRadius, BorderRadius.circular(24));
+    expect(decoration.borderRadius, BorderRadius.zero);
     expect(decoration.color, isNull);
     expect(decoration.gradient, isA<LinearGradient>());
     expect(decoration.boxShadow, hasLength(1));
+    final tileMaterial = find.descendant(
+      of: tile,
+      matching: find.byType(Material),
+    );
+    expect(
+      tester.widget<Material>(tileMaterial).borderRadius,
+      BorderRadius.zero,
+    );
     expect(find.text('الفئة 01'), findsOneWidget);
     expect(find.text('قضايا الأسرة'), findsOneWidget);
     expect(find.text('الزواج والطلاق والنفقة'), findsOneWidget);

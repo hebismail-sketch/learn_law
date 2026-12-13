@@ -61,6 +61,18 @@ void main() {
     expect(find.text('استكشف الدعاوى'), findsOneWidget);
     expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
     expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+    final tile = tester.widget<Container>(
+      find.byKey(const ValueKey('subcategory-list-tile-0')),
+    );
+    expect((tile.decoration! as BoxDecoration).borderRadius, BorderRadius.zero);
+    final tileMaterial = find.descendant(
+      of: find.byKey(const ValueKey('subcategory-list-tile-0')),
+      matching: find.byType(Material),
+    );
+    expect(
+      tester.widget<Material>(tileMaterial).borderRadius,
+      BorderRadius.zero,
+    );
     expect(
       tester
           .getSize(find.byKey(const ValueKey('subcategory-list-tile-0')))
