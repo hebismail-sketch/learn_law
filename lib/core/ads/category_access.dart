@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
@@ -89,13 +89,13 @@ class _CategoryUnlockSheetState extends State<_CategoryUnlockSheet> {
 
     late final RewardedAdResult result;
     try {
-      result = await widget.rewardedAdLoader(
-        () => mounted && _isLoading,
-      );
+      result = await widget.rewardedAdLoader(() => mounted && _isLoading);
     } catch (error, stackTrace) {
       debugPrint('Rewarded ad loader failed: $error\n$stackTrace');
       if (!mounted) return;
-      _showFailure('تعذر تحميل الإعلان. تأكد من اتصال الإنترنت وحاول مرة أخرى.');
+      _showFailure(
+        'تعذر تحميل الإعلان. تأكد من اتصال الإنترنت وحاول مرة أخرى.',
+      );
       return;
     }
     if (!mounted) return;
@@ -148,11 +148,7 @@ class _CategoryUnlockSheetState extends State<_CategoryUnlockSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.lock_open_rounded,
-              color: Color(0xFF38BDF8),
-              size: 38,
-            ),
+            Icon(Icons.lock_open_rounded, color: AppColors.primary, size: 38),
             const SizedBox(height: 12),
             Text(
               'فتح ${widget.categoryName}',
@@ -175,7 +171,12 @@ class _CategoryUnlockSheetState extends State<_CategoryUnlockSheet> {
               Text(
                 _message!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFFFBBF24), height: 1.5),
+                style: TextStyle(
+                  color: AppThemeController.isLight.value
+                      ? AppColors.warning
+                      : const Color(0xFFFBBF24),
+                  height: 1.5,
+                ),
               ),
             ],
             const SizedBox(height: 20),

@@ -28,7 +28,41 @@ void main() {
     expect(AppThemeController.isLight.value, isTrue);
   });
 
-  testWidgets('app bar toggle switches theme while preserving accent icons', (
+  test('light theme keeps supporting text readable on its surfaces', () {
+    AppThemeController.isLight.value = true;
+
+    expect(
+      _contrastRatio(AppColors.textMuted, AppColors.lightBackground),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      _contrastRatio(AppColors.textSecondary, AppColors.lightSurface),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      AppColors.lightRaisedSurface.computeLuminance(),
+      lessThan(AppColors.lightBackground.computeLuminance()),
+    );
+  });
+
+  test('light legal palette accents remain readable on light surfaces', () {
+    AppThemeController.isLight.value = true;
+
+    final palette = [
+      ...AppColors.lightAccentColors,
+      AppColors.success,
+      AppColors.warning,
+      AppColors.danger,
+    ];
+    for (final color in palette) {
+      expect(
+        _contrastRatio(color, AppColors.lightSurface),
+        greaterThanOrEqualTo(4.5),
+      );
+    }
+  });
+
+  testWidgets('app bar toggle keeps accent icons clear in light theme', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -43,11 +77,13 @@ void main() {
         ),
         home: Scaffold(
           appBar: AppBar(actions: const [ThemeToggleButton()]),
-          body: const RoadmapListTile(
-            title: 'قضايا الأسرة',
-            index: 0,
-            icon: Icons.folder_open_rounded,
-            onTap: _noop,
+          body: rebuildWithAppTheme(
+            (context) => RoadmapListTile(
+              title: 'قضايا الأسرة',
+              index: 0,
+              icon: Icons.folder_open_rounded,
+              onTap: _noop,
+            ),
           ),
         ),
       ),
@@ -73,7 +109,12 @@ void main() {
       Brightness.light,
     );
     expect(AppColors.background, AppColors.lightBackground);
-    expect(tester.widget<Icon>(accentIcon).color, accentIconColor);
+    final lightAccentIconColor = tester.widget<Icon>(accentIcon).color!;
+    expect(lightAccentIconColor, isNot(accentIconColor));
+    expect(
+      _contrastRatio(lightAccentIconColor, AppColors.lightSurface),
+      greaterThanOrEqualTo(3),
+    );
     expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
   });
 
@@ -129,6 +170,18 @@ void main() {
       Brightness.light,
     );
   });
+}
+
+double _contrastRatio(Color first, Color second) {
+  final firstLuminance = first.computeLuminance();
+  final secondLuminance = second.computeLuminance();
+  final lighter = firstLuminance > secondLuminance
+      ? firstLuminance
+      : secondLuminance;
+  final darker = firstLuminance < secondLuminance
+      ? firstLuminance
+      : secondLuminance;
+  return (lighter + 0.05) / (darker + 0.05);
 }
 
 void _noop() {}

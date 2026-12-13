@@ -1,8 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learn_law/core/app_theme.dart';
 import 'package:learn_law/features/legal_cases/presentation/widgets/subcategory_list_tile.dart';
 
 void main() {
+  testWidgets('light mode keeps the category badge clearly readable', (
+    tester,
+  ) async {
+    final previousTheme = AppThemeController.isLight.value;
+    addTearDown(() => AppThemeController.isLight.value = previousTheme);
+    AppThemeController.isLight.value = true;
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SubcategoryListTile(
+            title: 'قضايا الأسرة',
+            index: 0,
+            onTap: _noop,
+          ),
+        ),
+      ),
+    );
+
+    final label = tester.widget<Text>(find.text('القسم 01'));
+    final badge = tester.widget<Container>(
+      find
+          .ancestor(of: find.text('القسم 01'), matching: find.byType(Container))
+          .first,
+    );
+    final badgeColor = (badge.decoration! as BoxDecoration).color!;
+    final badgeBackground = Color.alphaBlend(badgeColor, AppColors.surface);
+
+    expect(
+      _contrastRatio(label.style!.color!, badgeBackground),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders screenshot-style category card and handles taps', (
     tester,
   ) async {
@@ -59,3 +95,17 @@ void main() {
     expect(find.text('القسم 05'), findsOneWidget);
   });
 }
+
+double _contrastRatio(Color first, Color second) {
+  final firstLuminance = first.computeLuminance();
+  final secondLuminance = second.computeLuminance();
+  final lighter = firstLuminance > secondLuminance
+      ? firstLuminance
+      : secondLuminance;
+  final darker = firstLuminance < secondLuminance
+      ? firstLuminance
+      : secondLuminance;
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+void _noop() {}

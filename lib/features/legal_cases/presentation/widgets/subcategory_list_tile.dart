@@ -27,9 +27,15 @@ class SubcategoryListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = _accentColors[index % _accentColors.length];
-    final itemNumber = (index + 1).toString().padLeft(2, '0');
     final isLight = AppThemeController.isLight.value;
+    final accent = isLight
+        ? AppColors.lightAccentColors[index %
+              AppColors.lightAccentColors.length]
+        : _accentColors[index % _accentColors.length];
+    final itemNumber = (index + 1).toString().padLeft(2, '0');
+    final accentText = isLight
+        ? Color.lerp(accent, const Color(0xFF14263D), 0.52)!
+        : Color.lerp(accent, Colors.white, 0.38)!;
 
     return Center(
       child: ConstrainedBox(
@@ -41,18 +47,18 @@ class SubcategoryListTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: accent.withValues(alpha: isLight ? 0.45 : 0.32),
+              color: accent.withValues(alpha: isLight ? 0.55 : 0.32),
             ),
             gradient: LinearGradient(
               begin: Alignment.centerRight,
               end: Alignment.centerLeft,
               colors: [
                 Color.alphaBlend(
-                  accent.withValues(alpha: isLight ? 0.08 : 0.07),
+                  accent.withValues(alpha: isLight ? 0.17 : 0.07),
                   AppColors.surface,
                 ),
                 Color.alphaBlend(
-                  accent.withValues(alpha: isLight ? 0.025 : 0.03),
+                  accent.withValues(alpha: isLight ? 0.08 : 0.03),
                   AppColors.surface,
                 ),
               ],
@@ -104,7 +110,7 @@ class SubcategoryListTile extends StatelessWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: accent.withValues(
-                              alpha: isLight ? 0.12 : 0.14,
+                              alpha: isLight ? 0.2 : 0.14,
                             ),
                             borderRadius: BorderRadius.circular(28),
                             border: Border.all(
@@ -122,7 +128,7 @@ class SubcategoryListTile extends StatelessWidget {
                           ),
                           child: Icon(
                             Icons.folder_outlined,
-                            color: Color.lerp(accent, Colors.white, 0.38),
+                            color: accentText,
                             size: 35,
                           ),
                         ),
@@ -138,7 +144,9 @@ class SubcategoryListTile extends StatelessWidget {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: accent.withValues(alpha: 0.09),
+                                  color: accent.withValues(
+                                    alpha: isLight ? 0.16 : 0.09,
+                                  ),
                                   borderRadius: BorderRadius.circular(18),
                                   border: Border.all(
                                     color: accent.withValues(alpha: 0.4),
@@ -147,11 +155,7 @@ class SubcategoryListTile extends StatelessWidget {
                                 child: Text(
                                   'القسم $itemNumber',
                                   style: TextStyle(
-                                    color: Color.lerp(
-                                      accent,
-                                      Colors.white,
-                                      0.38,
-                                    ),
+                                    color: accentText,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -196,9 +200,11 @@ class SubcategoryListTile extends StatelessWidget {
                             ),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: const Color(
-                                0xFF617497,
-                              ).withValues(alpha: isLight ? 0.3 : 0.45),
+                              color:
+                                  (isLight
+                                          ? AppColors.border
+                                          : const Color(0xFF617497))
+                                      .withValues(alpha: isLight ? 0.3 : 0.45),
                             ),
                           ),
                           child: Icon(

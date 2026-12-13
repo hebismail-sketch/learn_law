@@ -17,6 +17,12 @@ class LegalBrowseHeaderTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = AppThemeController.isLight.value;
+    final iconAccent = isLight
+        ? AppColors.lightAccentColors[0]
+        : const Color(0xFF8B5CF6);
+    final iconColor = isLight
+        ? AppColors.lightAccentColors[0]
+        : const Color(0xFFB79AFF);
 
     return Row(
       children: [
@@ -55,21 +61,17 @@ class LegalBrowseHeaderTitle extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6).withValues(alpha: 0.16),
+              color: iconAccent.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.45),
-              ),
+              border: Border.all(color: iconAccent.withValues(alpha: 0.45)),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(
-                    0xFF8B5CF6,
-                  ).withValues(alpha: isLight ? 0.08 : 0.18),
+                  color: iconAccent.withValues(alpha: isLight ? 0.08 : 0.18),
                   blurRadius: 14,
                 ),
               ],
             ),
-            child: Icon(icon, color: const Color(0xFFB79AFF), size: 25),
+            child: Icon(icon, color: iconColor, size: 25),
           ),
         ],
       ],
@@ -89,6 +91,8 @@ class LegalBrowseBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLight = AppThemeController.isLight.value;
+
     return Container(
       height: 100,
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -96,13 +100,19 @@ class LegalBrowseBanner extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFF7866DB).withValues(alpha: 0.55),
+          color:
+              (isLight
+                      ? AppColors.lightAccentColors[0]
+                      : const Color(0xFF7866DB))
+                  .withValues(alpha: 0.55),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x2E6554C8),
+            color: isLight
+                ? AppColors.lightPrimary.withValues(alpha: 0.12)
+                : const Color(0x2E6554C8),
             blurRadius: 18,
-            offset: Offset(0, 6),
+            offset: const Offset(0, 6),
           ),
         ],
       ),

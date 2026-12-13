@@ -33,10 +33,17 @@ class RoadmapListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = _accentColors[index % _accentColors.length];
-    final glow = Color.lerp(accent, Colors.white, 0.12)!;
-    final itemNumber = (index + 1).toString().padLeft(2, '0');
     final isLight = AppThemeController.isLight.value;
+    final accent = isLight
+        ? AppColors.lightAccentColors[index %
+              AppColors.lightAccentColors.length]
+        : _accentColors[index % _accentColors.length];
+    final itemNumber = (index + 1).toString().padLeft(2, '0');
+    final glow = Color.lerp(
+      accent,
+      isLight ? const Color(0xFF14263D) : Colors.white,
+      isLight ? 0.45 : 0.12,
+    )!;
 
     return Center(
       child: ConstrainedBox(
@@ -56,20 +63,20 @@ class RoadmapListTile extends StatelessWidget {
               end: Alignment.centerRight,
               colors: [
                 Color.alphaBlend(
-                  accent.withValues(alpha: isLight ? 0.06 : 0.17),
+                  accent.withValues(alpha: isLight ? 0.14 : 0.17),
                   AppColors.surface,
                 ),
                 AppColors.surface,
                 Color.alphaBlend(
-                  accent.withValues(alpha: isLight ? 0.11 : 0.24),
+                  accent.withValues(alpha: isLight ? 0.2 : 0.24),
                   AppColors.surface,
                 ),
               ],
             ),
             boxShadow: [
               BoxShadow(
-                color: (isLight ? glow : Colors.black).withValues(
-                  alpha: isLight ? 0.08 : 0.22,
+                color: (isLight ? accent : Colors.black).withValues(
+                  alpha: isLight ? 0.12 : 0.22,
                 ),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
@@ -95,7 +102,7 @@ class RoadmapListTile extends StatelessWidget {
                         icon,
                         size: 132,
                         color: accent.withValues(
-                          alpha: isLight ? 0.035 : 0.065,
+                          alpha: isLight ? 0.055 : 0.065,
                         ),
                       ),
                     ),
@@ -114,7 +121,9 @@ class RoadmapListTile extends StatelessWidget {
                           height: 52,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.16),
+                            color: accent.withValues(
+                              alpha: isLight ? 0.22 : 0.16,
+                            ),
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: accent.withValues(alpha: 0.6),
@@ -142,7 +151,9 @@ class RoadmapListTile extends StatelessWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: accent.withValues(alpha: 0.14),
+                                  color: accent.withValues(
+                                    alpha: isLight ? 0.18 : 0.14,
+                                  ),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: accent.withValues(alpha: 0.4),
@@ -207,7 +218,7 @@ class RoadmapListTile extends StatelessWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: accent.withValues(
-                              alpha: isLight ? 0.17 : 0.28,
+                              alpha: isLight ? 0.23 : 0.28,
                             ),
                             borderRadius: BorderRadius.circular(19),
                             border: Border.all(
@@ -216,7 +227,7 @@ class RoadmapListTile extends StatelessWidget {
                             boxShadow: [
                               BoxShadow(
                                 color: accent.withValues(
-                                  alpha: isLight ? 0.12 : 0.22,
+                                  alpha: isLight ? 0.15 : 0.22,
                                 ),
                                 blurRadius: 16,
                                 offset: const Offset(0, 4),

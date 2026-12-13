@@ -36,11 +36,17 @@ class _BranchDetailScreenState extends State<BranchDetailScreen> {
   Color get _accentColor {
     switch (_branch.outcome) {
       case 'acceptance':
-        return const Color(0xFF16A34A);
+        return AppThemeController.isLight.value
+            ? AppColors.success
+            : const Color(0xFF16A34A);
       case 'rejection':
-        return const Color(0xFFDC2626);
+        return AppThemeController.isLight.value
+            ? AppColors.danger
+            : const Color(0xFFDC2626);
       case 'appeal':
-        return const Color(0xFFD97706);
+        return AppThemeController.isLight.value
+            ? AppColors.warning
+            : const Color(0xFFD97706);
     }
     // Fall back to the title for branches written before `outcome` was stored.
     return LegalTheme.branchColor(_branch.title);
@@ -365,11 +371,17 @@ class _BranchDetailScreenState extends State<BranchDetailScreen> {
   Color _branchAccent(StepBranch item) {
     switch (item.outcome) {
       case 'acceptance':
-        return const Color(0xFF16A34A);
+        return AppThemeController.isLight.value
+            ? AppColors.success
+            : const Color(0xFF16A34A);
       case 'rejection':
-        return const Color(0xFFDC2626);
+        return AppThemeController.isLight.value
+            ? AppColors.danger
+            : const Color(0xFFDC2626);
       case 'appeal':
-        return const Color(0xFFD97706);
+        return AppThemeController.isLight.value
+            ? AppColors.warning
+            : const Color(0xFFD97706);
     }
     return LegalTheme.branchColor(item.title);
   }

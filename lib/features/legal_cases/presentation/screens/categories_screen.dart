@@ -452,9 +452,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     child: BlocBuilder<LegalCubit, LegalState>(
                       builder: (context, state) {
                         if (state is LegalLoading || state is LegalInitial) {
-                          return const Center(
+                          return Center(
                             child: CircularProgressIndicator(
-                              color: Color(0xFF38BDF8),
+                              color: AppColors.primary,
                             ),
                           );
                         }
@@ -1015,7 +1015,10 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = AppThemeController.isLight.value;
-    final accent = _colors[index % _colors.length];
+    final accent = isLight
+        ? AppColors.lightAccentColors[index %
+              AppColors.lightAccentColors.length]
+        : _colors[index % _colors.length];
     final icon = _icons[index % _icons.length];
     final number = (index + 1).toString().padLeft(2, '0');
     final description = category.description?.trim().isNotEmpty == true
@@ -1028,15 +1031,23 @@ class _CategoryCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.zero,
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: accent.withValues(alpha: isLight ? 0.55 : 0.4),
+        ),
         gradient: LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: isLight
               ? [
-                  Color.lerp(accent, Colors.white, 0.89)!,
-                  AppColors.lightSurface,
-                  Color.lerp(accent, Colors.white, 0.86)!,
+                  Color.alphaBlend(
+                    accent.withValues(alpha: 0.08),
+                    AppColors.surface,
+                  ),
+                  AppColors.surface,
+                  Color.alphaBlend(
+                    accent.withValues(alpha: 0.12),
+                    AppColors.surface,
+                  ),
                 ]
               : [
                   Color.lerp(accent, const Color(0xFF121D34), 0.78)!,
@@ -1069,7 +1080,7 @@ class _CategoryCard extends StatelessWidget {
                       height: 46,
                       decoration: BoxDecoration(
                         color: isLight
-                            ? const Color(0xFFE6EDF7)
+                            ? AppColors.raisedSurface
                             : const Color(0x332A3B5D),
                       ),
                       child: Icon(
@@ -1077,7 +1088,7 @@ class _CategoryCard extends StatelessWidget {
                             ? Icons.lock_outline_rounded
                             : Icons.chevron_right_rounded,
                         color: isLight
-                            ? const Color(0xFF53647D)
+                            ? AppColors.textSecondary
                             : const Color(0xFFD7E4F8),
                         size: 28,
                       ),
@@ -1161,7 +1172,11 @@ class _CategoryCard extends StatelessWidget {
               right: 88,
               child: Icon(
                 Icons.favorite_rounded,
-                color: const Color(0xFFFF84A5).withValues(alpha: 0.9),
+                color:
+                    (isLight
+                            ? AppColors.lightAccentColors[2]
+                            : const Color(0xFFFF84A5))
+                        .withValues(alpha: 0.9),
                 size: 14,
               ),
             ),
@@ -1325,9 +1340,10 @@ class _NavigationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLight = AppThemeController.isLight.value;
     final color = isSelected
-        ? const Color(0xFFA47BFF)
-        : const Color(0xFF91A2BD);
+        ? (isLight ? AppColors.lightAccentColors[0] : const Color(0xFFA47BFF))
+        : (isLight ? const Color(0xFF52657E) : const Color(0xFF91A2BD));
     return Expanded(
       child: InkWell(
         onTap: onTap,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/app_theme.dart';
 import '../../domain/entities/legal_case_entity.dart';
 import '../state/legal_case_favorites.dart';
 
@@ -37,9 +38,13 @@ class LegalCaseFavoriteButton extends StatelessWidget {
           },
           icon: Icon(
             isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            color: isFavorite
-                ? const Color(0xFFFF5A7D)
-                : const Color(0xFF94A3B8),
+            color: AppThemeController.isLight.value
+                ? (isFavorite
+                      ? AppColors.lightAccentColors[2]
+                      : AppColors.textMuted)
+                : (isFavorite
+                      ? const Color(0xFFFF5A7D)
+                      : const Color(0xFF94A3B8)),
           ),
         );
       },

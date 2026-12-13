@@ -114,9 +114,9 @@ class _CaseRoadmapScreenState extends State<CaseRoadmapScreen> {
               child: BlocBuilder<LegalCubit, LegalState>(
                 builder: (context, state) {
                   if (state is LegalLoading) {
-                    return const Center(
+                    return Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF38BDF8),
+                        color: AppColors.primary,
                       ),
                     );
                   }
@@ -130,12 +130,12 @@ class _CaseRoadmapScreenState extends State<CaseRoadmapScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const SizedBox(
+                              SizedBox(
                                 width: 28,
                                 height: 28,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.5,
-                                  color: Color(0xFF38BDF8),
+                                  color: AppColors.primary,
                                 ),
                               ),
                               const SizedBox(height: 14),
@@ -156,10 +156,10 @@ class _CaseRoadmapScreenState extends State<CaseRoadmapScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.route_outlined,
                               size: 64,
-                              color: Color(0xFF38BDF8),
+                              color: AppColors.primary,
                             ),
                             const SizedBox(height: 12),
                             Text(
@@ -243,14 +243,12 @@ class _CaseRoadmapScreenState extends State<CaseRoadmapScreen> {
             decoration: BoxDecoration(
               color: AppColors.raisedSurface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0xFF38BDF8).withOpacity(0.4),
-              ),
+              border: Border.all(color: AppColors.primary.withOpacity(0.4)),
             ),
             child: Text(
               '$count محطات ومسارات',
-              style: const TextStyle(
-                color: Color(0xFF38BDF8),
+              style: TextStyle(
+                color: AppColors.primary,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
@@ -275,11 +273,7 @@ class _CaseRoadmapScreenState extends State<CaseRoadmapScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
-                  Icons.hub_rounded,
-                  color: Color(0xFF38BDF8),
-                  size: 20,
-                ),
+                Icon(Icons.hub_rounded, color: AppColors.primary, size: 20),
               ],
             ),
           ),
@@ -394,7 +388,10 @@ class _MainStepNode extends StatelessWidget {
   Widget build(BuildContext context) {
     final isFirst = step.stepNumber == 1;
 
-    final theme = StepPalette.of(step.stepNumber);
+    final theme = StepPalette.of(
+      step.stepNumber,
+      isLight: AppThemeController.isLight.value,
+    );
 
     final Color nodeColor = theme.color;
     final Color glowColor = theme.glow;
@@ -532,11 +529,11 @@ class _StepConnection extends StatelessWidget {
         .toList();
 
     if (branches.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 58,
         width: 20,
         child: CustomPaint(
-          painter: _DashedVerticalPainter(color: Color(0xFF38BDF8)),
+          painter: _DashedVerticalPainter(color: AppColors.primary),
         ),
       );
     }
@@ -594,9 +591,7 @@ class _BranchSection extends StatelessWidget {
                 branchCount: branches.length,
                 laneWidth: laneWidth,
                 gap: gap,
-                color: isNested
-                    ? const Color(0xFF818CF8)
-                    : const Color(0xFF38BDF8),
+                color: isNested ? AppColors.secondary : AppColors.primary,
               ),
               const SizedBox(height: 4),
               Row(
@@ -621,16 +616,14 @@ class _BranchSection extends StatelessWidget {
                 branchCount: branches.length,
                 laneWidth: laneWidth,
                 gap: gap,
-                color: isNested
-                    ? const Color(0xFF818CF8)
-                    : const Color(0xFF38BDF8),
+                color: isNested ? AppColors.secondary : AppColors.primary,
               ),
               const SizedBox(height: 12),
-              const SizedBox(
+              SizedBox(
                 height: 48,
                 width: 20,
                 child: CustomPaint(
-                  painter: _DashedArrowPainter(color: Color(0xFF38BDF8)),
+                  painter: _DashedArrowPainter(color: AppColors.primary),
                 ),
               ),
             ],
@@ -679,8 +672,10 @@ class _BranchLane extends StatelessWidget {
         .toList();
 
     final Color accentColor = branchNumber == 1
-        ? const Color(0xFF10B981)
-        : const Color(0xFF818CF8);
+        ? AppColors.success
+        : (AppThemeController.isLight.value
+              ? AppColors.danger
+              : const Color(0xFF818CF8));
 
     return Column(
       children: [

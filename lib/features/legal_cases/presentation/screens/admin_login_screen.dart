@@ -166,13 +166,15 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         // Lock icon header
                         CircleAvatar(
                           radius: 36,
-                          backgroundColor: const Color(
-                            0xFF38BDF8,
-                          ).withValues(alpha: 0.12),
-                          child: const Icon(
+                          backgroundColor: AppColors.primary.withValues(
+                            alpha: 0.12,
+                          ),
+                          child: Icon(
                             Icons.admin_panel_settings_rounded,
                             size: 42,
-                            color: Color(0xFF1E3A8A),
+                            color: AppThemeController.isLight.value
+                                ? AppColors.primary
+                                : const Color(0xFF1E3A8A),
                           ),
                         ),
                         const SizedBox(height: 16),

@@ -175,9 +175,9 @@ class _LegalCasesScreenState extends State<LegalCasesScreen> {
                   child: BlocBuilder<LegalCubit, LegalState>(
                     builder: (context, state) {
                       if (state is LegalLoading) {
-                        return const Center(
+                        return Center(
                           child: CircularProgressIndicator(
-                            color: Color(0xFF38BDF8),
+                            color: AppColors.primary,
                           ),
                         );
                       } else if (state is LegalCasesLoaded) {
@@ -207,18 +207,20 @@ class _LegalCasesScreenState extends State<LegalCasesScreen> {
                                 LegalCaseFavoriteButton(legalCase: legalCase),
                                 if (_isAdminUser) ...[
                                   IconButton(
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.delete_outline_rounded,
-                                      color: Color(0xFFF87171),
+                                      color: AppThemeController.isLight.value
+                                          ? AppColors.danger
+                                          : const Color(0xFFF87171),
                                     ),
                                     tooltip: 'حذف القضية',
                                     onPressed: () =>
                                         _deleteCase(context, legalCase),
                                   ),
                                   IconButton(
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.edit_note_rounded,
-                                      color: Color(0xFF7DD3FC),
+                                      color: AppColors.primary,
                                     ),
                                     tooltip: 'تعديل القضية وخطواتها',
                                     onPressed: () async {

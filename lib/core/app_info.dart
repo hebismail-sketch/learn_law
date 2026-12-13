@@ -119,8 +119,8 @@ class LegalNoticeScreen extends StatelessWidget {
                       supportEmail,
                       textAlign: TextAlign.right,
                       textDirection: TextDirection.ltr,
-                      style: const TextStyle(
-                        color: Color(0xFF38BDF8),
+                      style: TextStyle(
+                        color: AppColors.primary,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),

@@ -638,11 +638,7 @@ class _AdminEditCaseScreenState extends State<AdminEditCaseScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(
-              Icons.edit_rounded,
-              size: 20,
-              color: Colors.blueGrey,
-            ),
+            icon: Icon(Icons.edit_rounded, size: 20, color: AppColors.primary),
             tooltip: 'تعديل اسم هذا الفولدر',
             onPressed: (_isFolderSaving || id == null)
                 ? null
@@ -796,7 +792,7 @@ class _AdminEditCaseScreenState extends State<AdminEditCaseScreen> {
                               icon: Icons.folder_special_rounded,
                               label: 'الفولدر الكبير',
                               name: _categoryName,
-                              color: const Color(0xFF38BDF8),
+                              color: AppColors.primary,
                             ),
                             if (_subcategoryName.isNotEmpty) ...[
                               Padding(

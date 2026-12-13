@@ -20,12 +20,12 @@ class LegalTheme {
 
   /// Outcome colours for a branch: accepting, rejecting, escalating.
   static Color branchColor(String title) {
-    if (title.contains('قبول')) return const Color(0xFF10B981);
-    if (title.contains('رفض')) return const Color(0xFFEF4444);
+    if (title.contains('قبول')) return AppColors.success;
+    if (title.contains('رفض')) return AppColors.danger;
     if (title.contains('استئناف') || title.contains('طعن')) {
-      return const Color(0xFFF59E0B);
+      return AppColors.warning;
     }
-    return const Color(0xFF38BDF8);
+    return AppColors.primary;
   }
 
   /// A dark-tinted surface that still reads as "tinted" under a strong accent.
@@ -76,7 +76,6 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final step = widget.steps[_currentStepIndex];
-    final accent = StepPalette.of(step.stepNumber);
     final hasBranches = step.branches.isNotEmpty;
     final safeBranchIndex = _selectedBranchIndex.clamp(
       0,
@@ -89,8 +88,12 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
         ? step.branches[safeBranchIndex].subSteps
         : _stepsFromProse(step);
 
-    return rebuildWithAppTheme(
-      (context) => Directionality(
+    return rebuildWithAppTheme((context) {
+      final accent = StepPalette.of(
+        step.stepNumber,
+        isLight: AppThemeController.isLight.value,
+      );
+      return Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: LegalTheme.background,
@@ -144,8 +147,8 @@ class _StepDetailScreenState extends State<StepDetailScreen> {
             ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   void _showStep(int index) {

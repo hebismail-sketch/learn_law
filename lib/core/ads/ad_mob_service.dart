@@ -426,7 +426,7 @@ class _AppOpenAdStartupGateState extends State<AppOpenAdStartupGate> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(color: Color(0xFF38BDF8)),
+            CircularProgressIndicator(color: AppColors.primary),
             const SizedBox(height: 16),
             Text(
               'جارٍ فتح التطبيق...',

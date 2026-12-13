@@ -502,9 +502,9 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
                           children: [
                             IconButton(
                               onPressed: _showAddCategoryDialog,
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.add_circle,
-                                color: Colors.blue,
+                                color: AppColors.primary,
                               ),
                               tooltip: 'إضافة تصنيف رئيسي جديد',
                             ),
@@ -717,7 +717,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(icon, color: Colors.blue.shade700, size: 22),
+              Icon(icon, color: AppColors.primary, size: 22),
             ],
           ),
           const Divider(height: 20),

@@ -658,7 +658,7 @@ class _RoadmapEditorState extends State<RoadmapEditor> {
             ),
           ),
           SizedBox(width: 8),
-          const Icon(Icons.account_tree_rounded, color: Color(0xFF38BDF8)),
+          Icon(Icons.account_tree_rounded, color: AppColors.primary),
         ],
       ),
     );

@@ -46,9 +46,9 @@ class SubcategoriesScreen extends StatelessWidget {
                 child: BlocBuilder<LegalCubit, LegalState>(
                   builder: (context, state) {
                     if (state is LegalLoading) {
-                      return const Center(
+                      return Center(
                         child: CircularProgressIndicator(
-                          color: Color(0xFF38BDF8),
+                          color: AppColors.primary,
                         ),
                       );
                     } else if (state is SubcategoriesLoaded) {

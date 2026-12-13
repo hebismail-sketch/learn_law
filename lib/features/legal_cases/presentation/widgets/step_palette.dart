@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/app_theme.dart';
+
 /// A step's colour identity, shared by roadmap steps and the lists that lead
 /// into the roadmap.
 class StepAccent {
@@ -65,6 +67,22 @@ abstract final class StepPalette {
     icon: Icons.assignment_rounded,
   );
 
-  static StepAccent of(int stepNumber) =>
-      _accents[(stepNumber - 1) % _accents.length];
+  static StepAccent of(int stepNumber, {bool isLight = false}) {
+    final index = (stepNumber - 1) % _accents.length;
+    if (!isLight) return _accents[index];
+
+    final color =
+        AppColors.lightAccentColors[index % AppColors.lightAccentColors.length];
+    final deepColor = Color.lerp(color, const Color(0xFF14263D), 0.3)!;
+    return StepAccent(
+      color: color,
+      glow: deepColor,
+      badgeBg: Color.alphaBlend(
+        color.withValues(alpha: 0.14),
+        AppColors.lightSurface,
+      ),
+      badgeText: deepColor,
+      icon: _accents[index].icon,
+    );
+  }
 }

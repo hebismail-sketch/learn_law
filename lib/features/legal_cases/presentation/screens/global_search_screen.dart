@@ -141,20 +141,20 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               autofocus: true,
               textAlign: TextAlign.right,
               style: TextStyle(color: AppColors.textPrimary),
-              cursorColor: const Color(0xFF38BDF8),
+              cursorColor: AppColors.primary,
               decoration: InputDecoration(
                 hintText: 'ابحث باسم القضية...',
                 border: InputBorder.none,
                 hintStyle: TextStyle(color: AppColors.textMuted),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, color: Color(0xFF94A3B8)),
+                        icon: Icon(Icons.clear, color: AppColors.textMuted),
                         onPressed: () {
                           _searchController.clear();
                           _onSearchChanged('');
                         },
                       )
-                    : const Icon(Icons.search, color: Color(0xFF38BDF8)),
+                    : Icon(Icons.search, color: AppColors.primary),
               ),
               onChanged: _onSearchChanged,
             ),
@@ -169,9 +169,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: Color(0xFF38BDF8)),
-      );
+      return Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
 
     if (!_hasSearched || _searchController.text.trim().isEmpty) {
@@ -179,11 +177,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.search_rounded,
-              size: 72,
-              color: Color(0xFF38BDF8),
-            ),
+            Icon(Icons.search_rounded, size: 72, color: AppColors.primary),
             const SizedBox(height: 16),
             Text(
               'اكتب اسم أي قضية للبحث عنها في كل الأقسام',
@@ -199,10 +193,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.folder_off_outlined,
               size: 64,
-              color: Color(0xFF64748B),
+              color: AppColors.textMuted,
             ),
             const SizedBox(height: 16),
             Text(
@@ -223,6 +217,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       itemCount: _searchResults.length,
       itemBuilder: (context, index) {
         final item = _searchResults[index];
+        final isLight = AppThemeController.isLight.value;
 
         final legalCaseEntity = LegalCaseEntity(
           id: item.id,
@@ -239,7 +234,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             border: Border.all(color: AppColors.border),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
+                color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.25),
                 blurRadius: 15,
                 offset: const Offset(0, 6),
               ),
@@ -253,10 +248,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 horizontal: 16.0,
                 vertical: 8.0,
               ),
-              leading: const Icon(
+              leading: Icon(
                 Icons.arrow_back_ios_new,
                 size: 16,
-                color: Color(0xFF94A3B8),
+                color: AppColors.textMuted,
               ),
               trailing: Container(
                 padding: const EdgeInsets.all(11),
@@ -264,12 +259,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   color: AppColors.raisedSurface,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFF38BDF8).withValues(alpha: 0.45),
+                    color: AppColors.primary.withValues(alpha: 0.45),
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.article_rounded,
-                  color: Color(0xFF38BDF8),
+                  color: AppColors.primary,
                   size: 22,
                 ),
               ),
@@ -306,17 +301,21 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF082F49),
+                      color: isLight
+                          ? AppColors.primary.withValues(alpha: 0.08)
+                          : const Color(0xFF082F49),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: const Color(0xFF38BDF8).withValues(alpha: 0.35),
+                        color: AppColors.primary.withValues(alpha: 0.35),
                       ),
                     ),
                     child: Text(
                       item.subcategoryName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF7DD3FC),
+                        color: isLight
+                            ? AppColors.primary
+                            : const Color(0xFF7DD3FC),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
