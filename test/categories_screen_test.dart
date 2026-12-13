@@ -25,6 +25,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:drift/native.dart';
 
+Finder _findCircularMizanImage() {
+  final mizanImage = find.byWidgetPredicate((widget) {
+    if (widget is! Image) return false;
+    final provider = widget.image;
+    return provider is AssetImage &&
+        provider.assetName == 'assets/images/mizan.png';
+  });
+  return find.descendant(of: find.byType(ClipOval), matching: mizanImage);
+}
+
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -78,6 +88,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final circularImage = _findCircularMizanImage();
+    expect(circularImage, findsOneWidget);
+    expect(
+      find.ancestor(of: circularImage, matching: find.byType(ColorFiltered)),
+      findsNothing,
+    );
     expect(find.text('دليل المحاماة'), findsOneWidget);
     expect(find.text('ابدأ رحلتك في عالم'), findsOneWidget);
     expect(find.text('المحاماة'), findsOneWidget);
@@ -123,6 +139,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final circularImage = _findCircularMizanImage();
+    expect(circularImage, findsOneWidget);
+    expect(
+      find.ancestor(of: circularImage, matching: find.byType(ColorFiltered)),
+      findsNothing,
+    );
     expect(AppColors.background, AppColors.lightBackground);
     expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
     expect(tester.takeException(), isNull);

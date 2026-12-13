@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/app_theme.dart';
-import 'legal_theme_artwork.dart';
 
 class LegalBrowseHeaderTitle extends StatelessWidget {
   const LegalBrowseHeaderTitle({
@@ -90,8 +89,6 @@ class LegalBrowseBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = AppThemeController.isLight.value;
-
     return Container(
       height: 100,
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -101,57 +98,30 @@ class LegalBrowseBanner extends StatelessWidget {
         border: Border.all(
           color: const Color(0xFF7866DB).withValues(alpha: 0.55),
         ),
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: isLight
-              ? const [Color(0xFFE6EAFE), Color(0xFFDADCF6)]
-              : const [Color(0xFF1B2850), Color(0xFF282052)],
-        ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: const Color(
-              0xFF6554C8,
-            ).withValues(alpha: isLight ? 0.10 : 0.18),
+            color: Color(0x2E6554C8),
             blurRadius: 18,
-            offset: const Offset(0, 6),
+            offset: Offset(0, 6),
           ),
         ],
       ),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned(
-            right: -12,
-            top: -12,
-            bottom: -12,
-            child: LegalThemeArtwork(
-              child: Opacity(
-                opacity: isLight ? 0.28 : 0.42,
-                child: Image.asset(
-                  'assets/images/mizan.png',
-                  width: 190,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.centerRight,
+          Image.asset(
+            'assets/images/mizan.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            filterQuality: FilterQuality.high,
+            errorBuilder: (context, error, stackTrace) => const ColoredBox(
+              color: Color(0xFF111D3A),
+              child: Center(
+                child: Icon(
+                  Icons.balance_rounded,
+                  color: Color(0xFFE9B96E),
+                  size: 48,
                 ),
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-                colors: [
-                  const Color(0xFF181D3A).withValues(alpha: 0.04),
-                  isLight
-                      ? const Color(0xFFE4E8FC).withValues(alpha: 0.74)
-                      : const Color(0xFF171D3D).withValues(alpha: 0.94),
-                  isLight
-                      ? const Color(0xFFE4E8FC).withValues(alpha: 0.98)
-                      : const Color(0xFF171D3D).withValues(alpha: 0.98),
-                ],
-                stops: const [0, 0.52, 1],
               ),
             ),
           ),
@@ -161,7 +131,7 @@ class LegalBrowseBanner extends StatelessWidget {
               children: [
                 Icon(
                   Icons.format_quote_rounded,
-                  color: const Color(0xFF9C86FF).withValues(alpha: 0.95),
+                  color: const Color(0xFFE9B96E),
                   size: 25,
                 ),
                 const SizedBox(width: 8),
@@ -174,8 +144,8 @@ class LegalBrowseBanner extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -185,10 +155,8 @@ class LegalBrowseBanner extends StatelessWidget {
                         subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: isLight
-                              ? const Color(0xFF596A99)
-                              : const Color(0xFFAAB8DF),
+                        style: const TextStyle(
+                          color: Color(0xFFE3EAF5),
                           fontSize: 12,
                           height: 1.4,
                         ),
