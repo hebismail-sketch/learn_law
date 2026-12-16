@@ -441,7 +441,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           ),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
+              constraints: const BoxConstraints(maxWidth: 366),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -688,7 +688,7 @@ class _SearchBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: 366),
           child: Material(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(32),
@@ -703,7 +703,7 @@ class _SearchBar extends StatelessWidget {
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(32),
                 child: SizedBox(
-                  height: 62,
+                  height: 58,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Row(
@@ -750,7 +750,7 @@ class _WelcomeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       key: const ValueKey('welcome-banner'),
-      height: 186,
+      height: 172,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
@@ -891,161 +891,173 @@ class _CategoryCard extends StatelessWidget {
         ? category.description!.trim()
         : 'استكشف القضايا والإجراءات القانونية';
 
-    return Container(
-      key: ValueKey('home-category-card-${category.id}'),
-      height: 104,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.zero,
-        border: Border.all(
-          color: accent.withValues(alpha: isLight ? 0.55 : 0.4),
-        ),
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: isLight
-              ? [
-                  Color.alphaBlend(
-                    accent.withValues(alpha: 0.08),
-                    AppColors.surface,
-                  ),
-                  AppColors.surface,
-                  Color.alphaBlend(
-                    accent.withValues(alpha: 0.12),
-                    AppColors.surface,
-                  ),
-                ]
-              : [
-                  Color.lerp(accent, const Color(0xFF121D34), 0.78)!,
-                  const Color(0xFF14213A),
-                  Color.lerp(accent, const Color(0xFF111A2D), 0.78)!,
-                ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.09),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              onLongPress: onLongPress,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  textDirection: TextDirection.ltr,
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: isLight
-                            ? AppColors.raisedSurface
-                            : const Color(0x332A3B5D),
-                      ),
-                      child: Icon(
-                        Icons.chevron_right_rounded,
-                        color: isLight
-                            ? AppColors.textSecondary
-                            : const Color(0xFFD7E4F8),
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 46),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 6,
-                      ),
-                      color: accent.withValues(alpha: 0.86),
-                      child: Text(
-                        number,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          height: 1,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            category.name,
-                            textAlign: TextAlign.right,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 16,
-                              height: 1.35,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            description,
-                            textAlign: TextAlign.right,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 11.5,
-                              height: 1.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.22),
-                        border: Border.all(
-                          color: accent.withValues(alpha: 0.38),
-                        ),
-                      ),
-                      child: Icon(
-                        icon,
-                        color: accent.withValues(alpha: 0.95),
-                        size: 34,
-                      ),
-                    ),
-                  ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const cardWidth = 366.0;
+        return Align(
+          alignment: Alignment.center,
+          child: SizedBox(
+            width: cardWidth,
+            child: Container(
+              key: ValueKey('home-category-card-${category.id}'),
+              height: 96,
+              width: double.infinity,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.zero,
+                border: Border.all(
+                  color: accent.withValues(alpha: isLight ? 0.55 : 0.4),
                 ),
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: isLight
+                      ? [
+                          Color.alphaBlend(
+                            accent.withValues(alpha: 0.08),
+                            AppColors.surface,
+                          ),
+                          AppColors.surface,
+                          Color.alphaBlend(
+                            accent.withValues(alpha: 0.12),
+                            AppColors.surface,
+                          ),
+                        ]
+                      : [
+                          Color.lerp(accent, const Color(0xFF121D34), 0.78)!,
+                          const Color(0xFF14213A),
+                          Color.lerp(accent, const Color(0xFF111A2D), 0.78)!,
+                        ],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.09),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onTap,
+                      onLongPress: onLongPress,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          textDirection: TextDirection.ltr,
+                          children: [
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: isLight
+                                    ? AppColors.raisedSurface
+                                    : const Color(0x332A3B5D),
+                              ),
+                              child: Icon(
+                                Icons.chevron_right_rounded,
+                                color: isLight
+                                    ? AppColors.textSecondary
+                                    : const Color(0xFFD7E4F8),
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Container(
+                              constraints: const BoxConstraints(minWidth: 46),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 6,
+                              ),
+                              color: accent.withValues(alpha: 0.86),
+                              child: Text(
+                                number,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  height: 1,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    category.name,
+                                    textAlign: TextAlign.right,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 16,
+                                      height: 1.35,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    description,
+                                    textAlign: TextAlign.right,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 11.5,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 72,
+                              height: 72,
+                              decoration: BoxDecoration(
+                                color: accent.withValues(alpha: 0.22),
+                                border: Border.all(
+                                  color: accent.withValues(alpha: 0.38),
+                                ),
+                              ),
+                              child: Icon(
+                                icon,
+                                color: accent.withValues(alpha: 0.95),
+                                size: 34,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (isFavorite)
+                    Positioned(
+                      top: 5,
+                      right: 88,
+                      child: Icon(
+                        Icons.favorite_rounded,
+                        color:
+                            (isLight
+                                    ? AppColors.lightAccentColors[2]
+                                    : const Color(0xFFFF84A5))
+                                .withValues(alpha: 0.9),
+                        size: 14,
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
-          if (isFavorite)
-            Positioned(
-              top: 5,
-              right: 88,
-              child: Icon(
-                Icons.favorite_rounded,
-                color:
-                    (isLight
-                            ? AppColors.lightAccentColors[2]
-                            : const Color(0xFFFF84A5))
-                        .withValues(alpha: 0.9),
-                size: 14,
-              ),
-            ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

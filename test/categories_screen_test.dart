@@ -105,13 +105,13 @@ void main() {
     final bannerRect = tester.getRect(
       find.byKey(const ValueKey('welcome-banner')),
     );
-    expect(bannerRect.height, 186);
+    expect(bannerRect.height, 172);
     expect(bannerRect.width, 366);
     final categoryRect = tester.getRect(
-      find.byKey(const ValueKey('home-category-family')),
+      find.byKey(const ValueKey('home-category-card-family')),
     );
     expect(categoryRect.width, 366);
-    expect(categoryRect.height, 104);
+    expect(categoryRect.height, 96);
     expect(categoryRect.width, greaterThan(categoryRect.height));
     final categoryDecoration =
         tester
@@ -122,7 +122,7 @@ void main() {
             as BoxDecoration;
     expect(categoryDecoration.borderRadius, BorderRadius.zero);
     final nextCategoryRect = tester.getRect(
-      find.byKey(const ValueKey('home-category-civil')),
+      find.byKey(const ValueKey('home-category-card-civil')),
     );
     expect(nextCategoryRect.top, greaterThanOrEqualTo(categoryRect.bottom));
     final bottomBar = find.byKey(const ValueKey('home-bottom-navigation-bar'));
@@ -173,6 +173,30 @@ void main() {
     );
     expect(AppColors.background, AppColors.lightBackground);
     expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps home folder size fixed on a tablet', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final cubit = _createCubit();
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: cubit,
+        child: const MaterialApp(home: CategoriesScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final categoryRect = tester.getRect(
+      find.byKey(const ValueKey('home-category-card-family')),
+    );
+    expect(categoryRect.width, 366);
+    expect(categoryRect.height, 96);
     expect(tester.takeException(), isNull);
   });
 
