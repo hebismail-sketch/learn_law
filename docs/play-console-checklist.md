@@ -1,4 +1,4 @@
-# Google Play — Closed Testing Submission Checklist (Learn Law / مِراس)
+# Google Play — Closed Testing Submission Checklist (Learn Law / مراس)
 
 Status of the build this checklist refers to (verified 2026-11-15):
 
@@ -49,7 +49,7 @@ Required because the app shows ads. Publish a page first; it must be reachable
 without login. Suggested content (Arabic + English summary):
 
 ```
-تطبيق «مِراس» تطبيق تعليمي لمهارات المحاماة. لا يطلب من المستخدم إنشاء حساب
+تطبيق «مراس» تطبيق تعليمي لمهارات المحاماة. لا يطلب من المستخدم إنشاء حساب
 للاستخدام العادي، ولا يجمع اسمه أو رقم هاتفه أو بريده الإلكتروني.
 
 ما يُخزَّن على الجهاز: نسخة محلية من المحتوى القانوني التعليمي، وإعدادات المظهر
@@ -142,7 +142,7 @@ Suggested answers for this app:
 
 | Asset | Requirement | Status |
 |---|---|---|
-| App name | ≤ 30 chars | suggest: `مِراس — تدريب المحامي` |
+| App name | ≤ 30 chars | suggest: `مراس — تدريب المحامي` |
 | Short description | ≤ 80 chars | prepared below |
 | Full description | ≤ 4000 chars | prepared below |
 | App icon | 512×512 PNG, no transparency | **needs export from `android/app/src/main/res/mipmap-*`** |
@@ -159,7 +159,7 @@ Short description (78 chars):
 Full description draft:
 
 ```
-«مِراس — تدريب المحامي» تطبيق تعليمي لطلاب القانون والمحامين الجدد.
+«مراس — تدريب المحامي» تطبيق تعليمي لطلاب القانون والمحامين الجدد.
 يبني مهارات التعامل مع القضايا خطوة بخطوة: تصنيفات قانونية، قضايا واقعية،
 وخطوات إجرائية مرتبة مع ملاحظات عملية.
 

@@ -216,7 +216,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'مِراس | تدريب المحامي',
+      title: 'مراس | تدريب المحامي',
       theme: AppColors.theme,
       builder: (context, child) => ValueListenableBuilder<bool>(
         valueListenable: AppThemeController.isLight,

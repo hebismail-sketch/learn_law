@@ -1,11 +1,11 @@
 {
-    "name": "مِراس | تدريب المحامي",
-    "short_name": "مِراس | تدريب المحامي",
+    "name": "مراس | تدريب المحامي",
+    "short_name": "مراس | تدريب المحامي",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "مِراس | تدريب المحامي",
+    "description": "مراس | تدريب المحامي",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
