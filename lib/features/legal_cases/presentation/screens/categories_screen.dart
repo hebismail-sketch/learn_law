@@ -303,11 +303,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   void _openCategory(CategoryEntity category) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider(
-          create: (_) => sl<LegalCubit>()..fetchSubcategories(category.id),
-          child: SubcategoriesScreen(category: category),
+    unawaited(
+      AdMobService.pushWithInterstitial<void>(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider(
+            create: (_) => sl<LegalCubit>()..fetchSubcategories(category.id),
+            child: SubcategoriesScreen(category: category),
+          ),
         ),
       ),
     );
@@ -324,8 +327,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   void _openFavoriteCase(LegalCaseEntity legalCase) {
     unawaited(
-      AdMobService.pushWithInterstitial(
-        context,
+      Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => BlocProvider(
             create: (_) => sl<LegalCubit>(),

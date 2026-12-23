@@ -18,6 +18,7 @@ import 'features/legal_cases/presentation/state/legal_case_favorites.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(AdMobService.initialize());
   await AppThemeController.initialize();
   await LegalCaseFavorites.instance.initialize();
 
@@ -165,7 +166,6 @@ void main() async {
     }
   }
 
-  unawaited(AdMobService.initialize());
   runApp(const MyApp());
 
   unawaited(
@@ -188,8 +188,29 @@ void main() async {
 /// enough that a slow or dead link can never look like a frozen app.
 const _firstRunDownloadWindow = Duration(seconds: 20);
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final AppLifecycleListener _adLifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _adLifecycleListener = AppLifecycleListener(
+      onResume: () => unawaited(AdMobService.showStartupAppOpenAd()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _adLifecycleListener.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

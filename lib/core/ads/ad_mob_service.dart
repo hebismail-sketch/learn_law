@@ -8,17 +8,21 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../app_theme.dart';
 
 abstract final class AdMobService {
-  // Google sample ad units keep requests in test mode until launch.
-  //
-  // Replace all three with the unit ids from your own AdMob account, together
-  // with the application id in AndroidManifest.xml, before publishing: the
-  // sample units only ever return test inventory, and asking for them from a
-  // published app is what the Ads policy review fails.
-  static const appOpenAdUnitId = 'ca-app-pub-3940256099942544/9257395921';
-  static const bannerAdUnitId = 'ca-app-pub-3940256099942544/6300978111';
-  static const interstitialAdUnitId = 'ca-app-pub-3940256099942544/1033173712';
+  static const appOpenAdUnitId = kDebugMode
+      ? 'ca-app-pub-3940256099942544/9257395921'
+      : 'ca-app-pub-7934748138064768/1702963749';
+  static const bannerAdUnitId = kDebugMode
+      ? 'ca-app-pub-3940256099942544/6300978111'
+      : 'ca-app-pub-7934748138064768/3957416987';
+  static const interstitialAdUnitId = kDebugMode
+      ? 'ca-app-pub-3940256099942544/1033173712'
+      : 'ca-app-pub-7934748138064768/1239929314';
   static const _startupAdTimeout = Duration(seconds: 5);
-  static const _interstitialNavigationInterval = 15;
+  static const _minimumLogicalNavigationsPerInterstitial = 8;
+  static const _maxInterstitialsPerSession = 3;
+  static const _interstitialCooldown = Duration(minutes: 3);
+  static const _appOpenCooldown = Duration(minutes: 2);
+  static const _interstitialRetryDelay = Duration(seconds: 20);
 
   /// Postpone the engine bridge by this much so the first frame can be drawn
   /// first.
@@ -27,9 +31,16 @@ abstract final class AdMobService {
   static Future<void>? _initialization;
   static bool _isInitialized = false;
   static InterstitialAd? _interstitialAd;
+  static AppOpenAd? _appOpenAd;
+  static Future<AppOpenAd?>? _appOpenLoad;
+  static Timer? _interstitialRetryTimer;
   static bool _isLoadingInterstitial = false;
   static bool _isShowingInterstitial = false;
-  static int _pageNavigationsSinceInterstitial = 0;
+  static bool _isShowingAppOpenAd = false;
+  static int _logicalNavigationsSinceInterstitial = 0;
+  static int _interstitialsShownThisSession = 0;
+  static DateTime? _lastInterstitialShownAt;
+  static DateTime? _lastAppOpenShownAt;
 
   /// A full-screen ad is on screen, so another one must not be requested.
   ///
@@ -45,8 +56,29 @@ abstract final class AdMobService {
   static bool get _isSupportedPlatform =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  static String get _adIdMode => kDebugMode ? 'Test' : 'Release';
+
+  static void _debugAdLog(String message) {
+    if (kDebugMode) debugPrint('[AdMob][$_adIdMode] $message');
+  }
+
+  static void _logAdLoaded(String format, String adUnitId) {
+    _debugAdLog('$format onAdLoaded; unitId=$adUnitId');
+  }
+
+  static void _logAdFailedToLoad(String format, LoadAdError error) {
+    _debugAdLog(
+      '$format onAdFailedToLoad; code=${error.code}; '
+      'message=${error.message}; domain=${error.domain}',
+    );
+  }
+
   static Future<void> initialize() {
-    if (!_isSupportedPlatform) return Future<void>.value();
+    if (!_isSupportedPlatform) {
+      _debugAdLog('Initialization skipped: unsupported platform.');
+      return Future<void>.value();
+    }
+    _debugAdLog('MobileAds initialization requested.');
     return _initialization ??= _initialize();
   }
 
@@ -64,14 +96,31 @@ abstract final class AdMobService {
       // background requests; yielding first is what keeps a cold start below
       // the "app does not respond" threshold the pre-launch report flags.
       await Future<void>.delayed(_engineWarmUp);
-      await MobileAds.instance.initialize();
+      final status = await MobileAds.instance.initialize();
       _isInitialized = true;
+      final adapterSummary = status.adapterStatuses.entries
+          .map(
+            (entry) =>
+                '${entry.key}: ${entry.value.state} '
+                '(${entry.value.description})',
+          )
+          .join('; ');
+      _debugAdLog(
+        'MobileAds initialized; initialized=$_isInitialized; '
+        'adapters=[$adapterSummary]',
+      );
       unawaited(_loadInterstitialAd());
+      unawaited(_loadAppOpenAd());
     } on PlatformException catch (error, stackTrace) {
+      _debugAdLog(
+        'MobileAds initialization failed; code=${error.code}; '
+        'message=${error.message}',
+      );
       debugPrint(
         'Google Mobile Ads initialization failed: $error\n$stackTrace',
       );
     } on MissingPluginException catch (error, stackTrace) {
+      _debugAdLog('MobileAds plugin unavailable; message=${error.message}');
       debugPrint(
         'Google Mobile Ads plugin is unavailable: $error\n$stackTrace',
       );
@@ -89,25 +138,45 @@ abstract final class AdMobService {
     final navigator = Navigator.of(context);
     final pushed = navigator.push<T>(route);
 
-    _pageNavigationsSinceInterstitial++;
-    if (_pageNavigationsSinceInterstitial >= _interstitialNavigationInterval) {
-      _pageNavigationsSinceInterstitial = 0;
-      unawaited(_showInterstitialAd());
+    recordLogicalNavigationTransition();
+
+    return pushed.whenComplete(recordLogicalNavigationTransition);
+  }
+
+  static void recordLogicalNavigationTransition() {
+    if (_interstitialsShownThisSession >= _maxInterstitialsPerSession) {
+      _debugAdLog('Interstitial skipped: session limit reached.');
+      return;
     }
 
-    return pushed;
+    _logicalNavigationsSinceInterstitial++;
+    _debugAdLog(
+      'Logical navigation count=$_logicalNavigationsSinceInterstitial/'
+      '$_minimumLogicalNavigationsPerInterstitial; '
+      'session ads=$_interstitialsShownThisSession/'
+      '$_maxInterstitialsPerSession.',
+    );
+    if (_logicalNavigationsSinceInterstitial <
+        _minimumLogicalNavigationsPerInterstitial) {
+      return;
+    }
+
+    unawaited(_showInterstitialAd());
   }
 
   static Future<void> _loadInterstitialAd() async {
     if (!_isSupportedPlatform ||
         !_isInitialized ||
         _isLoadingInterstitial ||
+        (_interstitialRetryTimer?.isActive ?? false) ||
         _interstitialAd != null) {
       return;
     }
 
+    _interstitialRetryTimer?.cancel();
     _isLoadingInterstitial = true;
     try {
+      _debugAdLog('Interstitial load requested; unitId=$interstitialAdUnitId.');
       InterstitialAd.load(
         adUnitId: interstitialAdUnitId,
         request: const AdRequest(),
@@ -115,25 +184,62 @@ abstract final class AdMobService {
           onAdLoaded: (ad) {
             _isLoadingInterstitial = false;
             _interstitialAd = ad;
+            _logAdLoaded('Interstitial', interstitialAdUnitId);
           },
           onAdFailedToLoad: (error) {
             _isLoadingInterstitial = false;
+            _logAdFailedToLoad('Interstitial', error);
             debugPrint('Interstitial ad failed to load: $error');
+            _scheduleInterstitialRetry();
           },
         ),
       );
     } on PlatformException catch (error, stackTrace) {
       _isLoadingInterstitial = false;
       debugPrint('Interstitial ad request failed: $error\n$stackTrace');
+      _scheduleInterstitialRetry();
     } on MissingPluginException catch (error, stackTrace) {
       _isLoadingInterstitial = false;
       debugPrint('Interstitial ad plugin is unavailable: $error\n$stackTrace');
+      _scheduleInterstitialRetry();
     }
   }
 
+  static void _scheduleInterstitialRetry() {
+    if (_interstitialRetryTimer?.isActive ?? false) return;
+    _debugAdLog(
+      'Interstitial retry scheduled in '
+      '${_interstitialRetryDelay.inSeconds}s.',
+    );
+    _interstitialRetryTimer = Timer(_interstitialRetryDelay, () {
+      unawaited(_loadInterstitialAd());
+    });
+  }
+
   static Future<void> _showInterstitialAd() async {
+    if (_interstitialsShownThisSession >= _maxInterstitialsPerSession) {
+      _debugAdLog('Interstitial not shown: session limit reached.');
+      return;
+    }
+    if (_logicalNavigationsSinceInterstitial <
+        _minimumLogicalNavigationsPerInterstitial) {
+      return;
+    }
+
+    final lastShownAt = _lastInterstitialShownAt;
+    if (lastShownAt != null &&
+        DateTime.now().difference(lastShownAt) < _interstitialCooldown) {
+      _debugAdLog('Interstitial not shown: 3-minute cooldown is active.');
+      return;
+    }
+
     final ad = _interstitialAd;
     if (ad == null || _isShowingInterstitial || _isFullScreenAdVisible) {
+      _debugAdLog(
+        'Interstitial not shown: ready=${ad != null}, '
+        'showing=$_isShowingInterstitial, '
+        'fullScreenVisible=$_isFullScreenAdVisible.',
+      );
       unawaited(_loadInterstitialAd());
       return;
     }
@@ -141,6 +247,10 @@ abstract final class AdMobService {
     _interstitialAd = null;
     _isShowingInterstitial = true;
     _isFullScreenAdVisible = true;
+    _lastInterstitialShownAt = DateTime.now();
+    _interstitialsShownThisSession++;
+    _logicalNavigationsSinceInterstitial = 0;
+    _debugAdLog('Interstitial show requested.');
     final completer = Completer<void>();
     var completed = false;
 
@@ -157,6 +267,10 @@ abstract final class AdMobService {
     ad.fullScreenContentCallback = FullScreenContentCallback<InterstitialAd>(
       onAdDismissedFullScreenContent: (_) => finish(),
       onAdFailedToShowFullScreenContent: (_, error) {
+        _debugAdLog(
+          'Interstitial onAdFailedToShow; code=${error.code}; '
+          'message=${error.message}',
+        );
         debugPrint('Interstitial ad failed to show: $error');
         finish();
       },
@@ -178,13 +292,100 @@ abstract final class AdMobService {
     );
   }
 
-  static Future<void> showStartupAppOpenAd() async {
-    if (!_isSupportedPlatform) return;
-    final initialization = _initialization;
-    if (initialization == null) return;
-    // Never open on top of an ad that is already filling the screen.
-    if (_isFullScreenAdVisible) return;
+  static Future<AppOpenAd?> _loadAppOpenAd() {
+    if (!_isSupportedPlatform || !_isInitialized) {
+      _debugAdLog(
+        'AppOpen load skipped: supported=$_isSupportedPlatform, '
+        'initialized=$_isInitialized.',
+      );
+      return Future<AppOpenAd?>.value();
+    }
 
+    final loadedAd = _appOpenAd;
+    if (loadedAd != null) return Future<AppOpenAd?>.value(loadedAd);
+
+    final pendingLoad = _appOpenLoad;
+    if (pendingLoad != null) return _waitForAppOpenLoad(pendingLoad);
+
+    final completer = Completer<AppOpenAd?>();
+    final load = completer.future;
+    _appOpenLoad = load;
+    void complete(AppOpenAd? ad) {
+      if (identical(_appOpenLoad, load)) _appOpenLoad = null;
+      if (completer.isCompleted) {
+        ad?.dispose();
+      } else {
+        completer.complete(ad);
+      }
+    }
+
+    _debugAdLog('AppOpen load requested early; unitId=$appOpenAdUnitId.');
+    try {
+      AppOpenAd.load(
+        adUnitId: appOpenAdUnitId,
+        request: const AdRequest(),
+        adLoadCallback: AppOpenAdLoadCallback(
+          onAdLoaded: (ad) {
+            _logAdLoaded('AppOpen', appOpenAdUnitId);
+            _appOpenAd = ad;
+            complete(ad);
+          },
+          onAdFailedToLoad: (error) {
+            _logAdFailedToLoad('AppOpen', error);
+            debugPrint('App open ad failed to load: $error');
+            complete(null);
+          },
+        ),
+      );
+    } on PlatformException catch (error, stackTrace) {
+      _debugAdLog(
+        'AppOpen request failed; code=${error.code}; '
+        'message=${error.message}',
+      );
+      debugPrint('App open ad request failed: $error\n$stackTrace');
+      complete(null);
+    } on MissingPluginException catch (error, stackTrace) {
+      _debugAdLog('AppOpen plugin unavailable; message=${error.message}');
+      debugPrint('App open ad plugin is unavailable: $error\n$stackTrace');
+      complete(null);
+    }
+
+    return _waitForAppOpenLoad(load);
+  }
+
+  static Future<AppOpenAd?> _waitForAppOpenLoad(Future<AppOpenAd?> load) {
+    return load.timeout(
+      _startupAdTimeout,
+      onTimeout: () {
+        _debugAdLog('AppOpen load wait timed out.');
+        return null;
+      },
+    );
+  }
+
+  static Future<void> showStartupAppOpenAd() async {
+    if (!_isSupportedPlatform) {
+      _debugAdLog('AppOpen skipped: unsupported platform.');
+      return;
+    }
+    final lastShownAt = _lastAppOpenShownAt;
+    if (lastShownAt != null &&
+        DateTime.now().difference(lastShownAt) < _appOpenCooldown) {
+      _debugAdLog('AppOpen skipped: cooldown is active.');
+      return;
+    }
+    final initialization = _initialization;
+    if (initialization == null) {
+      _debugAdLog('AppOpen skipped: MobileAds initialization was not started.');
+      return;
+    }
+    // Never open on top of an ad that is already filling the screen.
+    if (_isFullScreenAdVisible || _isShowingAppOpenAd) {
+      _debugAdLog('AppOpen skipped: another full-screen ad is visible.');
+      return;
+    }
+
+    _isShowingAppOpenAd = true;
     final completer = Completer<void>();
     var completed = false;
     Timer? timeout;
@@ -192,74 +393,76 @@ abstract final class AdMobService {
     void finish() {
       if (completed) return;
       completed = true;
+      _isShowingAppOpenAd = false;
       timeout?.cancel();
       completer.complete();
     }
 
-    timeout = Timer(_startupAdTimeout, finish);
+    timeout = Timer(_startupAdTimeout, () {
+      _debugAdLog('AppOpen initialization wait timed out.');
+      finish();
+    });
     final initialized = await isReady.timeout(
       _startupAdTimeout,
       onTimeout: () => false,
     );
     if (!initialized || completed) {
+      if (!initialized) {
+        _debugAdLog('AppOpen not requested: MobileAds is not initialized.');
+      }
       finish();
       return completer.future;
     }
 
-    try {
-      // A short load timeout keeps the startup gate under five seconds no
-      // matter how slow the network is: an ad still loading after that is
-      // disposed and the app opens without it.
-      timeout.cancel();
-      timeout = Timer(_startupAdTimeout, finish);
-      AppOpenAd.load(
-        adUnitId: appOpenAdUnitId,
-        request: const AdRequest(),
-        adLoadCallback: AppOpenAdLoadCallback(
-          onAdLoaded: (ad) {
-            if (completed || !_isInitialized) {
-              ad.dispose();
-              finish();
-              return;
-            }
-            timeout?.cancel();
-            _isFullScreenAdVisible = true;
-            ad.fullScreenContentCallback = FullScreenContentCallback(
-              onAdDismissedFullScreenContent: (ad) {
-                _isFullScreenAdVisible = false;
-                ad.dispose();
-                finish();
-              },
-              onAdFailedToShowFullScreenContent: (ad, error) {
-                debugPrint('App open ad failed to show: $error');
-                _isFullScreenAdVisible = false;
-                ad.dispose();
-                finish();
-              },
-            );
-            unawaited(
-              ad.show().catchError((Object error, StackTrace stackTrace) {
-                debugPrint('App open ad show failed: $error\n$stackTrace');
-                _isFullScreenAdVisible = false;
-                ad.dispose();
-                finish();
-              }),
-            );
-          },
-          onAdFailedToLoad: (error) {
-            debugPrint('App open ad failed to load: $error');
-            finish();
-          },
-        ),
-      );
-    } on PlatformException catch (error, stackTrace) {
-      debugPrint('App open ad request failed: $error\n$stackTrace');
+    timeout.cancel();
+    timeout = Timer(_startupAdTimeout, () {
+      _debugAdLog('AppOpen show wait timed out.');
       finish();
-    } on MissingPluginException catch (error, stackTrace) {
-      debugPrint('App open ad plugin is unavailable: $error\n$stackTrace');
+    });
+    final ad = await _loadAppOpenAd();
+    if (completed || ad == null || !_isInitialized) {
+      if (ad == null) {
+        _debugAdLog('AppOpen unavailable; opening app without ad.');
+      }
+      if (identical(_appOpenAd, ad)) _appOpenAd = null;
+      ad?.dispose();
       finish();
+      return completer.future;
     }
 
+    if (identical(_appOpenAd, ad)) _appOpenAd = null;
+    timeout.cancel();
+    _debugAdLog('AppOpen ready; requesting display.');
+    _isFullScreenAdVisible = true;
+    _lastAppOpenShownAt = DateTime.now();
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        _isFullScreenAdVisible = false;
+        ad.dispose();
+        finish();
+        unawaited(_loadAppOpenAd());
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        _debugAdLog(
+          'AppOpen onAdFailedToShow; code=${error.code}; '
+          'message=${error.message}',
+        );
+        debugPrint('App open ad failed to show: $error');
+        _isFullScreenAdVisible = false;
+        ad.dispose();
+        finish();
+        unawaited(_loadAppOpenAd());
+      },
+    );
+    unawaited(
+      ad.show().catchError((Object error, StackTrace stackTrace) {
+        debugPrint('App open ad show failed: $error\n$stackTrace');
+        _isFullScreenAdVisible = false;
+        ad.dispose();
+        finish();
+        unawaited(_loadAppOpenAd());
+      }),
+    );
     await completer.future;
   }
 }
@@ -349,11 +552,21 @@ class _AdMobBannerState extends State<AdMobBanner> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      AdMobService._debugAdLog('Banner skipped: unsupported platform.');
+      return;
+    }
 
     final width = MediaQuery.sizeOf(context).width.truncate();
-    if (width <= 0 || width == _requestedWidth) return;
+    if (width <= 0) {
+      AdMobService._debugAdLog('Banner skipped: available width=$width.');
+      return;
+    }
+    if (width == _requestedWidth) return;
     _requestedWidth = width;
+    AdMobService._debugAdLog(
+      'Banner request scheduled; availableWidth=$width.',
+    );
 
     final currentAd = _bannerAd;
     final pendingAd = _pendingAd;
@@ -370,13 +583,24 @@ class _AdMobBannerState extends State<AdMobBanner> {
 
   Future<void> _loadBanner(int width) async {
     final ready = await AdMobService.isReady;
-    if (!ready || !mounted || width != _requestedWidth) return;
+    if (!ready || !mounted || width != _requestedWidth) {
+      AdMobService._debugAdLog(
+        'Banner not requested: initialized=$ready, mounted=$mounted, '
+        'requestedWidthMatches=${width == _requestedWidth}.',
+      );
+      return;
+    }
 
     final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
       width,
     );
     if (size == null || !mounted || width != _requestedWidth) {
-      if (size == null) debugPrint('No adaptive banner size is available.');
+      if (size == null) {
+        AdMobService._debugAdLog(
+          'Banner size unavailable for width=$width; no request sent.',
+        );
+        debugPrint('No adaptive banner size is available.');
+      }
       return;
     }
 
@@ -388,9 +612,16 @@ class _AdMobBannerState extends State<AdMobBanner> {
       listener: BannerAdListener(
         onAdLoaded: (_) {
           if (!mounted || width != _requestedWidth) {
+            AdMobService._debugAdLog(
+              'Banner loaded but widget/width changed; disposing ad.',
+            );
             banner.dispose();
             return;
           }
+          AdMobService._logAdLoaded('Banner', AdMobService.bannerAdUnitId);
+          AdMobService._debugAdLog(
+            'Banner displayed in ${size.width}x${size.height} logical pixels.',
+          );
           _pendingAd = null;
           setState(() {
             _bannerAd = banner;
@@ -398,6 +629,7 @@ class _AdMobBannerState extends State<AdMobBanner> {
           });
         },
         onAdFailedToLoad: (_, error) {
+          AdMobService._logAdFailedToLoad('Banner', error);
           debugPrint('Banner ad failed to load: $error');
           if (identical(_pendingAd, banner)) _pendingAd = null;
           banner.dispose();
@@ -406,6 +638,10 @@ class _AdMobBannerState extends State<AdMobBanner> {
       ),
     );
     _pendingAd = banner;
+    AdMobService._debugAdLog(
+      'Banner load requested; unitId=${AdMobService.bannerAdUnitId}; '
+      'size=${size.width}x${size.height}.',
+    );
     unawaited(banner.load());
   }
 
@@ -417,7 +653,16 @@ class _AdMobBannerState extends State<AdMobBanner> {
   void _scheduleRetry(int width) {
     _retryTimer?.cancel();
     _retryCount++;
-    if (_retryCount > _maxBannerRetries) return;
+    if (_retryCount > _maxBannerRetries) {
+      AdMobService._debugAdLog(
+        'Banner retry limit reached ($_maxBannerRetries).',
+      );
+      return;
+    }
+    AdMobService._debugAdLog(
+      'Banner retry $_retryCount/$_maxBannerRetries '
+      'in ${_bannerRetryDelay.inSeconds}s.',
+    );
     _retryTimer = Timer(_bannerRetryDelay, () {
       if (!mounted || width != _requestedWidth) return;
       unawaited(_loadBanner(width));

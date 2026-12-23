@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/ads/ad_mob_service.dart';
 import '../../../../core/app_theme.dart';
 import '../../../../core/injection_container.dart';
 import '../../../../core/sync/local_data_source.dart';
@@ -65,8 +64,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     LegalCaseEntity legalCase,
   ) async {
     if (!mounted) return;
-    await AdMobService.pushWithInterstitial(
-      context,
+    await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => BlocProvider(
           create: (_) => sl<LegalCubit>(),

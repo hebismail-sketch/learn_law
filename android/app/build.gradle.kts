@@ -7,16 +7,21 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// AdMob units that belong to Google's sample account. A published app must not
-// carry them: every request stays a test request, and the Play Ads policy
-// review rejects it. Reading them here means a stale unit id fails the build
-// instead of shipping quietly.
-val sampleAdMobPublisherId = "ca-app-pub-3940256099942544"
+// Debug builds use Google's sample units; release builds select the production
+// units in Dart. Keep a release-time check for both production app and unit ids.
 val manifestFile = file("src/main/AndroidManifest.xml")
 val adMobServiceFile = file("../../lib/core/ads/ad_mob_service.dart")
-val carriesSampleAdUnits =
-    manifestFile.readText().contains(sampleAdMobPublisherId) ||
-        adMobServiceFile.readText().contains(sampleAdMobPublisherId)
+val productionAdMobIds = listOf(
+    "ca-app-pub-7934748138064768~5358128562",
+    "ca-app-pub-7934748138064768/3957416987",
+    "ca-app-pub-7934748138064768/1702963749",
+    "ca-app-pub-7934748138064768/1239929314",
+)
+val manifestContents = manifestFile.readText()
+val adMobServiceContents = adMobServiceFile.readText()
+val hasProductionAdMobIds =
+    manifestContents.contains(productionAdMobIds.first()) &&
+        productionAdMobIds.drop(1).all(adMobServiceContents::contains)
 
 android {
     namespace = "com.learnlaw.app"
@@ -76,12 +81,10 @@ android {
         require(rootProject.file("key.properties").exists()) {
             "Missing android/key.properties. A release build must be signed with the upload keystore."
         }
-        if (carriesSampleAdUnits) {
+        if (!hasProductionAdMobIds) {
             logger.warn(
-                "WARNING: this build still uses Google's SAMPLE AdMob ids " +
-                    "($sampleAdMobPublisherId). Every ad request will be a test request and " +
-                    "Google Play will fail the ads policy review. Set the real app id in " +
-                    "AndroidManifest.xml and the real unit ids in ad_mob_service.dart.",
+                "WARNING: production AdMob ids are missing from " +
+                    "AndroidManifest.xml or lib/core/ads/ad_mob_service.dart.",
             )
         }
     }

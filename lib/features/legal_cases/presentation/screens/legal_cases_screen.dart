@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/ads/ad_mob_service.dart';
 import '../../../../core/app_backend.dart';
 import '../../../../core/app_theme.dart';
 import '../../../../core/injection_container.dart';
@@ -244,8 +243,7 @@ class _LegalCasesScreenState extends State<LegalCasesScreen> {
                                 ],
                               ],
                               onTap: () {
-                                AdMobService.pushWithInterstitial(
-                                  context,
+                                Navigator.of(context).push<void>(
                                   MaterialPageRoute(
                                     builder: (_) => BlocProvider(
                                       create: (_) => sl<LegalCubit>(),

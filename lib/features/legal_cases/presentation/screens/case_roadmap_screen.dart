@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/ads/ad_mob_service.dart';
 import '../../../../core/app_theme.dart';
 import '../../../../core/injection_container.dart';
 import '../../../../core/sync/sync_manager.dart';
@@ -65,68 +66,95 @@ class _CaseRoadmapScreenState extends State<CaseRoadmapScreen> {
   @override
   Widget build(BuildContext context) {
     return rebuildWithAppTheme(
-      (context) => Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: Text(
-            widget.legalCase.name,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          centerTitle: true,
-          elevation: 0,
-          backgroundColor: AppColors.appBar,
-          iconTheme: IconThemeData(color: AppColors.textPrimary),
-          actions: const [ThemeToggleButton()],
-        ),
-        body: Stack(
-          children: [
-            // RepaintBoundary يمنع إعادة رسم نقاط الخلفية مع كل حركة سكرول
-            // (كانت من أسباب تهنيج الإيمولاتور).
-            const Positioned.fill(
-              child: RepaintBoundary(child: _GridBackgroundPattern()),
-            ),
-            SyncRefreshListener(
-              onSyncComplete: () => context.read<LegalCubit>().refreshCaseSteps(
-                widget.legalCase.id,
+      (context) => PopScope(
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) AdMobService.recordLogicalNavigationTransition();
+        },
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: Text(
+              widget.legalCase.name,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: AppColors.textPrimary,
               ),
-              child: BlocBuilder<LegalCubit, LegalState>(
-                builder: (context, state) {
-                  if (state is LegalLoading) {
-                    return Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                      ),
-                    );
-                  }
+            ),
+            centerTitle: true,
+            elevation: 0,
+            backgroundColor: AppColors.appBar,
+            iconTheme: IconThemeData(color: AppColors.textPrimary),
+            actions: const [ThemeToggleButton()],
+          ),
+          body: Stack(
+            children: [
+              // RepaintBoundary يمنع إعادة رسم نقاط الخلفية مع كل حركة سكرول
+              // (كانت من أسباب تهنيج الإيمولاتور).
+              const Positioned.fill(
+                child: RepaintBoundary(child: _GridBackgroundPattern()),
+              ),
+              SyncRefreshListener(
+                onSyncComplete: () => context
+                    .read<LegalCubit>()
+                    .refreshCaseSteps(widget.legalCase.id),
+                child: BlocBuilder<LegalCubit, LegalState>(
+                  builder: (context, state) {
+                    if (state is LegalLoading) {
+                      return Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      );
+                    }
 
-                  if (state is CaseStepsLoaded) {
-                    final steps = state.caseSteps;
+                    if (state is CaseStepsLoaded) {
+                      final steps = state.caseSteps;
 
-                    if (steps.isEmpty) {
-                      if (_isRefreshingRemoteSteps) {
+                      if (steps.isEmpty) {
+                        if (_isRefreshingRemoteSteps) {
+                          return Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  width: 28,
+                                  height: 28,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  'جارٍ التحقق من المسارات المحفوظة...',
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
                         return Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: AppColors.primary,
-                                ),
+                              Icon(
+                                Icons.route_outlined,
+                                size: 64,
+                                color: AppColors.primary,
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               Text(
-                                'جارٍ التحقق من المسارات المحفوظة...',
+                                'لم يتم إضافة خطوات ومسارات بعد',
                                 style: TextStyle(
+                                  fontSize: 16,
                                   color: AppColors.textSecondary,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
@@ -134,70 +162,48 @@ class _CaseRoadmapScreenState extends State<CaseRoadmapScreen> {
                         );
                       }
 
+                      return CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+                            sliver: SliverToBoxAdapter(
+                              child: _buildHeaderBadge(steps.length),
+                            ),
+                          ),
+                          SliverPadding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            sliver: _RoadmapGraph(
+                              caseName: widget.legalCase.name,
+                              steps: steps,
+                            ),
+                          ),
+                          const SliverToBoxAdapter(child: SizedBox(height: 50)),
+                        ],
+                      );
+                    }
+
+                    if (state is LegalError) {
                       return Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.route_outlined,
-                              size: 64,
-                              color: AppColors.primary,
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            'حدث خطأ: ${state.message}',
+                            style: const TextStyle(
+                              color: Colors.redAccent,
+                              fontSize: 16,
                             ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'لم يتم إضافة خطوات ومسارات بعد',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       );
                     }
 
-                    return CustomScrollView(
-                      slivers: [
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-                          sliver: SliverToBoxAdapter(
-                            child: _buildHeaderBadge(steps.length),
-                          ),
-                        ),
-                        SliverPadding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          sliver: _RoadmapGraph(
-                            caseName: widget.legalCase.name,
-                            steps: steps,
-                          ),
-                        ),
-                        const SliverToBoxAdapter(child: SizedBox(height: 50)),
-                      ],
-                    );
-                  }
-
-                  if (state is LegalError) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          'حدث خطأ: ${state.message}',
-                          style: const TextStyle(
-                            color: Colors.redAccent,
-                            fontSize: 16,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    );
-                  }
-
-                  return const SizedBox.shrink();
-                },
+                    return const SizedBox.shrink();
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
